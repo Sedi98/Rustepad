@@ -7,7 +7,7 @@ A cross-platform text editor in the spirit of classic Windows Notepad, written i
 [CPUI](https://github.com/DEEIX-AI/cpui), a CPU-rendered immediate-mode UI crate (no GPU needed). The menu bar lives inside the window, so the app looks and behaves the
 same on Windows, macOS and Linux.
 
-> Status: version 0.1. Developed and tested on Windows. macOS and Linux are expected to work (nothing
+> Status: version 0.3. Developed and tested on Windows. macOS and Linux are expected to work (nothing
 > Windows-specific is used) but have not been run yet.
 
 ## Download
@@ -99,6 +99,24 @@ A test checks that every built-in file has exactly the keys and `{placeholders}`
 - Time/Date is inserted as `HH:MM YYYY-MM-DD` (a portable locale short date is not available).
 - Opening a file that does not exist shows an error instead of offering to create it.
 - No printing or Page Setup, and no Help Topics.
+
+### Memory use
+
+Opening `big.txt` (14 MB, 200,000 lines, CRLF) in a release build, measured 15 seconds after launch on
+Windows 11 against Windows Notepad 11.2609.11.0:
+
+| | Windows Notepad | Rustepad |
+| --- | --- | --- |
+| Working set | 232 MB | 75 MB |
+| Private memory | 165 MB | 71 MB |
+| Peak working set | 248 MB | 81 MB |
+| Processes | 2 | 1 |
+| Window visible after | 0.36 s | 0.10 s |
+| CPU time (launch + 15 s) | 1.16 s | 1.27 s |
+
+Rustepad uses about a third of Notepad's memory for the same file; CPU time is about the same. This is one
+measurement of the open-file state: scrolling, search and typing speed were not measured. An empty
+document uses about 27 MB (8 MB private).
 
 ## Development
 

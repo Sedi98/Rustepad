@@ -6,7 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.3.0]
+
 ### Added
+- README: memory-use comparison with Windows Notepad on a 14 MB file (about a third of the memory).
 - The interface follows the system language automatically (21 languages: English, Arabic, Azerbaijani, Chinese Simplified/Traditional, Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Thai, Turkish, Ukrainian, Vietnamese). Texts live in `locales/*.json` and can be edited without touching the code; see the README.
 - Windows installer: optional "Open with Rustepad" file context-menu entry and optional "Add to PATH" so `rustepad` runs from a terminal.
 - macOS `.pkg` installer with an optional `rustepad` terminal command; Finder's "Open With" now lists Rustepad for any file. Linux packages already install `/usr/bin/rustepad`; the desktop entry now also lists Rustepad under "Open With" for any file.
@@ -41,6 +44,7 @@ All notable changes to this project are documented here. The format is based on
 - Word wrap, font dialog, persistent settings and window geometry.
 - Progressive loading of large files.
 
-[Unreleased]: https://github.com/Sedi98/Rustepad/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Sedi98/Rustepad/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Sedi98/Rustepad/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Sedi98/Rustepad/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Sedi98/Rustepad/releases/tag/v0.1.0

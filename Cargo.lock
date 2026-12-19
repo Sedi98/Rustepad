@@ -1950,7 +1950,7 @@ dependencies = [
 
 [[package]]
 name = "rustepad"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "cpui",
  "cpui-render",
