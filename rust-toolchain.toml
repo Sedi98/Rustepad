@@ -1,0 +1,4 @@
+[toolchain]
+# gpui-macros 0.3.0 uses `str::trim_prefix`, which is not stable yet (fails on stable 1.99.1).
+# Switch back to "stable" once it is stabilised.
+channel = "nightly"
