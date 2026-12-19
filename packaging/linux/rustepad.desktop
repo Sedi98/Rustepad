@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Rustepad
+GenericName=Text Editor
+Comment=A cross-platform Notepad-style text editor
+Exec=rustepad %F
+Icon=rustepad
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/plain;
+Keywords=notepad;text;editor;
+StartupWMClass=rustepad

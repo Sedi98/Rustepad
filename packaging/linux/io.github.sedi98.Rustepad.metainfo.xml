@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.sedi98.Rustepad</id>
+  <name>Rustepad</name>
+  <summary>A cross-platform Notepad-style text editor</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Rustepad is a Notepad-style text editor written in Rust with GPUI Kit. It handles big files, detects and preserves encodings and line endings, and has find/replace with regular expressions.</p>
+  </description>
+  <launchable type="desktop-id">rustepad.desktop</launchable>
+  <url type="homepage">https://github.com/Sedi98/Rustepad</url>
+  <url type="bugtracker">https://github.com/Sedi98/Rustepad/issues</url>
+  <provides><binary>rustepad</binary></provides>
+  <releases>
+    <release version="0.1.0" date="2026-12-19"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

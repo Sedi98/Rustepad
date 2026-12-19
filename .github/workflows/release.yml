@@ -3,55 +3,164 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+  pull_request:
+    paths: ["packaging/**", ".github/workflows/release.yml"]
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
 
 jobs:
-  build:
-    name: ${{ matrix.target }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-latest, target: x86_64-pc-windows-msvc, ext: .exe, archive: zip }
-          - { os: macos-latest, target: aarch64-apple-darwin, ext: "", archive: tar.gz }
-          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, ext: "", archive: tar.gz }
+  windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - run: rustup show
-      - name: Linux system dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libxkbcommon-x11-dev libxkbcommon-dev libwayland-dev \
-            libxcb1-dev libx11-xcb-dev libvulkan-dev libasound2-dev libfontconfig-dev \
-            libssl-dev pkg-config clang
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release
       - name: Package
         shell: bash
         run: |
-          name="rustepad-${{ github.ref_name }}-${{ matrix.target }}"
-          mkdir "$name"
-          cp "target/release/rustepad${{ matrix.ext }}" LICENSE README.md "$name/"
-          if [ "${{ matrix.archive }}" = zip ]; then 7z a "$name.zip" "$name"; else tar czf "$name.tar.gz" "$name"; fi
-          echo "ASSET=$name.${{ matrix.archive }}" >> "$GITHUB_ENV"
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          mkdir -p dist stage/Rustepad
+          cp target/release/rustepad.exe LICENSE README.md stage/Rustepad/
+          (cd stage && 7z a ../dist/Rustepad-windows-x64-portable.zip Rustepad)
+          choco install innosetup -y --no-progress
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "//DAppVersion=$version" packaging/windows/rustepad.iss
       - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.ASSET }}
-          path: ${{ env.ASSET }}
+        with: { name: windows-x64, path: dist/* }
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, arch: x64 }
+          - { os: macos-latest, arch: arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - name: Package
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          mkdir -p dist stage
+          packaging/macos/bundle.sh "$version" stage
+          ditto -c -k --keepParent stage/Rustepad.app "dist/Rustepad-macos-${{ matrix.arch }}.zip"
+          mkdir dmg && cp -R stage/Rustepad.app dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname Rustepad -srcfolder dmg -ov -format UDZO "dist/Rustepad-macos-${{ matrix.arch }}.dmg"
+      - uses: actions/upload-artifact@v4
+        with: { name: "macos-${{ matrix.arch }}", path: dist/* }
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x64, uname: x86_64, deb: amd64 }
+          - { os: ubuntu-24.04-arm, arch: arm64, uname: aarch64, deb: arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - name: System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-x11-dev libxkbcommon-dev libwayland-dev \
+            libxcb1-dev libx11-xcb-dev libvulkan-dev libasound2-dev libfontconfig-dev \
+            libssl-dev pkg-config clang flatpak flatpak-builder desktop-file-utils
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - name: Archive
+        run: |
+          mkdir -p dist stage/rustepad
+          cp target/release/rustepad LICENSE README.md stage/rustepad/
+          tar czf dist/Rustepad-linux-${{ matrix.arch }}.tar.gz -C stage rustepad
+      - name: AppImage
+        run: |
+          mkdir -p AppDir/usr/bin AppDir/usr/share/metainfo
+          cp target/release/rustepad AppDir/usr/bin/
+          cp packaging/linux/rustepad.desktop AppDir/
+          cp packaging/icon.png AppDir/rustepad.png
+          cp packaging/icon.png AppDir/.DirIcon
+          cp packaging/linux/io.github.sedi98.Rustepad.metainfo.xml AppDir/usr/share/metainfo/
+          printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/bin/rustepad" "$@"\n' > AppDir/AppRun
+          chmod +x AppDir/AppRun
+          curl -fsSL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.uname }}.AppImage"
+          chmod +x appimagetool
+          ARCH=${{ matrix.uname }} ./appimagetool --appimage-extract-and-run --no-appstream \
+            -u "gh-releases-zsync|Sedi98|Rustepad|latest|Rustepad-linux-${{ matrix.arch }}.AppImage.zsync" \
+            AppDir "dist/Rustepad-linux-${{ matrix.arch }}.AppImage"
+          mv Rustepad-linux-${{ matrix.arch }}.AppImage.zsync dist/ 2>/dev/null || mv ./*.zsync dist/Rustepad-linux-${{ matrix.arch }}.AppImage.zsync
+      - name: Debian and RPM
+        run: |
+          cargo install cargo-deb cargo-generate-rpm --locked
+          cargo deb --no-build -o "dist/Rustepad-linux-${{ matrix.arch }}.deb"
+          cargo generate-rpm -o "dist/Rustepad-linux-${{ matrix.arch }}.rpm"
+      - name: Flatpak
+        run: |
+          mkdir fp
+          cp target/release/rustepad packaging/linux/rustepad.desktop packaging/icon.png \
+             packaging/linux/io.github.sedi98.Rustepad.metainfo.xml packaging/linux/io.github.sedi98.Rustepad.yml fp/
+          cd fp
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak-builder --user --force-clean --install-deps-from=flathub --repo=repo --disable-rofiles-fuse build io.github.sedi98.Rustepad.yml
+          flatpak build-bundle repo "../dist/Rustepad-linux-${{ matrix.arch }}.flatpak" io.github.sedi98.Rustepad
+      - name: Snap
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          mkdir -p snapbuild/snap snapbuild/snap-src
+          sed "s/@VERSION@/$version/" packaging/snap/snapcraft.yaml > snapbuild/snap/snapcraft.yaml
+          cp target/release/rustepad snapbuild/snap-src/
+          sudo snap install snapcraft --classic
+          cd snapbuild && sudo snapcraft pack --destructive-mode --output "../dist/Rustepad-linux-${{ matrix.arch }}.snap"
+      - uses: actions/upload-artifact@v4
+        with: { name: "linux-${{ matrix.arch }}", path: dist/* }
 
   publish:
-    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, linux]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
+        with: { path: dist, merge-multiple: true }
+      - name: Notes and checksums
+        run: |
+          ver=${GITHUB_REF_NAME#v}
+          base="https://github.com/Sedi98/Rustepad/releases/download/${GITHUB_REF_NAME}"
+          l() { printf '[%s](%s/%s)' "$1" "$base" "$2"; }
+          {
+            awk -v v="$ver" '$0 ~ "^## \\["v"\\]" {f=1; next} f && /^## \[/ {exit} f' CHANGELOG.md
+            echo
+            echo "## Download"
+            echo
+            echo "| Package | x64 | ARM64 |"
+            echo "| --- | --- | --- |"
+            echo "| Windows installer | $(l x64 Rustepad-windows-x64-setup.exe) | — |"
+            echo "| Windows portable ZIP | $(l x64 Rustepad-windows-x64-portable.zip) | — |"
+            echo "| macOS DMG | $(l Intel Rustepad-macos-x64.dmg) | $(l 'Apple silicon' Rustepad-macos-arm64.dmg) |"
+            echo "| macOS ZIP | $(l Intel Rustepad-macos-x64.zip) | $(l 'Apple silicon' Rustepad-macos-arm64.zip) |"
+            echo "| Linux AppImage | $(l x64 Rustepad-linux-x64.AppImage) | $(l ARM64 Rustepad-linux-arm64.AppImage) |"
+            echo "| Linux AppImage update metadata | $(l x64 Rustepad-linux-x64.AppImage.zsync) | $(l ARM64 Rustepad-linux-arm64.AppImage.zsync) |"
+            echo "| Linux Debian | $(l x64 Rustepad-linux-x64.deb) | $(l ARM64 Rustepad-linux-arm64.deb) |"
+            echo "| Linux RPM | $(l x64 Rustepad-linux-x64.rpm) | $(l ARM64 Rustepad-linux-arm64.rpm) |"
+            echo "| Linux Flatpak | $(l x64 Rustepad-linux-x64.flatpak) | $(l ARM64 Rustepad-linux-arm64.flatpak) |"
+            echo "| Linux Snap | $(l x64 Rustepad-linux-x64.snap) | $(l ARM64 Rustepad-linux-arm64.snap) |"
+            echo "| Linux archive | $(l x64 Rustepad-linux-x64.tar.gz) | $(l ARM64 Rustepad-linux-arm64.tar.gz) |"
+            echo
+            echo "SHA-256 checksums are in \`SHA256SUMS.txt\`. macOS builds are ad-hoc signed, not notarized: right-click → Open on first launch. Windows builds are unsigned, so SmartScreen may warn."
+          } > notes.md
+          (cd dist && sha256sum * > SHA256SUMS.txt)
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
-          generate_release_notes: true
+          body_path: notes.md
+          name: Rustepad ${{ github.ref_name }}

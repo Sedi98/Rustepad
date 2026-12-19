@@ -1,0 +1,29 @@
+name: rustepad
+base: core24
+version: "@VERSION@"
+summary: A cross-platform Notepad-style text editor
+description: |
+  Rustepad is a Notepad-style text editor written in Rust with GPUI Kit.
+grade: stable
+confinement: strict
+license: MIT
+
+apps:
+  rustepad:
+    command: bin/rustepad
+    extensions: [gnome]
+    plugs: [home, removable-media, opengl, wayland, x11]
+
+parts:
+  rustepad:
+    plugin: dump
+    source: snap-src
+    organize:
+      rustepad: bin/rustepad
+    stage-packages:
+      - libxkbcommon0
+      - libxkbcommon-x11-0
+      - libwayland-client0
+      - libxcb1
+      - libvulkan1
+      - libfontconfig1

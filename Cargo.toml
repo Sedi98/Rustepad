@@ -26,3 +26,27 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[package.metadata.deb]
+maintainer = "Sedi98"
+copyright = "2026, Sedi98"
+license-file = ["LICENSE", "0"]
+section = "editors"
+priority = "optional"
+extended-description = "Rustepad is a Notepad-style text editor written in Rust with GPUI Kit."
+assets = [
+  ["target/release/rustepad", "usr/bin/rustepad", "755"],
+  ["packaging/linux/rustepad.desktop", "usr/share/applications/rustepad.desktop", "644"],
+  ["packaging/icon.png", "usr/share/icons/hicolor/512x512/apps/rustepad.png", "644"],
+  ["packaging/linux/io.github.sedi98.Rustepad.metainfo.xml", "usr/share/metainfo/io.github.sedi98.Rustepad.metainfo.xml", "644"],
+  ["README.md", "usr/share/doc/rustepad/README.md", "644"],
+]
+
+[package.metadata.generate-rpm]
+assets = [
+  { source = "target/release/rustepad", dest = "/usr/bin/rustepad", mode = "755" },
+  { source = "packaging/linux/rustepad.desktop", dest = "/usr/share/applications/rustepad.desktop", mode = "644" },
+  { source = "packaging/icon.png", dest = "/usr/share/icons/hicolor/512x512/apps/rustepad.png", mode = "644" },
+  { source = "packaging/linux/io.github.sedi98.Rustepad.metainfo.xml", dest = "/usr/share/metainfo/io.github.sedi98.Rustepad.metainfo.xml", mode = "644" },
+  { source = "LICENSE", dest = "/usr/share/licenses/rustepad/LICENSE", mode = "644", doc = false },
+]

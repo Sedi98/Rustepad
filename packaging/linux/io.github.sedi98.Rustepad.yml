@@ -1,0 +1,24 @@
+app-id: io.github.sedi98.Rustepad
+runtime: org.freedesktop.Platform
+runtime-version: "24.08"
+sdk: org.freedesktop.Sdk
+command: rustepad
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=home
+modules:
+  - name: rustepad
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 rustepad /app/bin/rustepad
+      - install -Dm644 rustepad.desktop /app/share/applications/io.github.sedi98.Rustepad.desktop
+      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/io.github.sedi98.Rustepad.png
+      - install -Dm644 io.github.sedi98.Rustepad.metainfo.xml /app/share/metainfo/io.github.sedi98.Rustepad.metainfo.xml
+    sources:
+      - { type: file, path: rustepad }
+      - { type: file, path: rustepad.desktop }
+      - { type: file, path: icon.png }
+      - { type: file, path: io.github.sedi98.Rustepad.metainfo.xml }
