@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 ### Added
+- The interface follows the system language automatically (21 languages: English, Arabic, Azerbaijani, Chinese Simplified/Traditional, Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Thai, Turkish, Ukrainian, Vietnamese). Texts live in `locales/*.json` and can be edited without touching the code; see the README.
 - Windows installer: optional "Open with Rustepad" file context-menu entry and optional "Add to PATH" so `rustepad` runs from a terminal.
 - macOS `.pkg` installer with an optional `rustepad` terminal command; Finder's "Open With" now lists Rustepad for any file. Linux packages already install `/usr/bin/rustepad`; the desktop entry now also lists Rustepad under "Open With" for any file.
 

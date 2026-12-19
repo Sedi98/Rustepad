@@ -7,10 +7,10 @@
 use std::path::{Path, PathBuf};
 
 use crate::encoding::FileEncoding;
+use crate::i18n::t;
 use crate::line_ending::LineEnding;
 
 pub const APP_NAME: &str = "Rustepad";
-const UNTITLED: &str = "Untitled";
 
 #[derive(Debug, Default)]
 pub struct Document {
@@ -93,7 +93,7 @@ impl Document {
             .as_deref()
             .and_then(Path::file_name)
             .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_else(|| UNTITLED.to_owned())
+            .unwrap_or_else(|| t("common.untitled").to_owned())
     }
 
     /// Window title, e.g. `*notes.txt - Rustepad` (the `*` marks unsaved changes, as in Notepad).

@@ -3,22 +3,23 @@
 use cpui::Ui;
 
 use crate::document::APP_NAME;
+use crate::i18n::{t, tf};
 
 pub const DIALOG: &str = "about";
 
 pub fn show(ui: &mut Ui<'_>) {
     let closed = ui
         .dialog(DIALOG)
-        .title(format!("About {APP_NAME}"))
+        .title(tf("about.title", &[("app", &APP_NAME)]))
         .children(|ui| {
             ui.column().gap(4).children(|ui| {
                 ui.text(format_args!("{APP_NAME} {}", env!("CARGO_PKG_VERSION")));
-                ui.text("A cross-platform text editor written in Rust with CPUI.");
-                ui.text("Inspired by Windows Notepad.");
+                ui.text(t("about.description"));
+                ui.text(t("about.inspired"));
             });
             ui.row().w_fill().children(|ui| {
                 ui.spacer();
-                ui.button("OK").primary().clicked()
+                ui.button(t("common.ok")).primary().clicked()
             })
         })
         .unwrap_or(false);

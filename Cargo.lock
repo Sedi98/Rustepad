@@ -1960,6 +1960,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
+ "sys-locale",
 ]
 
 [[package]]

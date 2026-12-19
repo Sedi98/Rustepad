@@ -53,7 +53,7 @@ pub struct UnmappableChars;
 
 impl fmt::Display for UnmappableChars {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("the text contains characters that the chosen encoding cannot store")
+        f.write_str(crate::i18n::t("error.unmappable"))
     }
 }
 

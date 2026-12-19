@@ -12,6 +12,7 @@ mod find_panel;
 mod font_dialog;
 mod goto;
 mod goto_dialog;
+mod i18n;
 mod line_ending;
 mod menu_bar;
 mod preferences;

@@ -9,6 +9,7 @@ use crate::encoding::{self, FileEncoding};
 use crate::find_panel::{FindPanel, PanelEvent};
 use crate::font_dialog::FontDialog;
 use crate::goto_dialog::GoToDialog;
+use crate::i18n::{t, tf};
 use crate::line_ending::{self, LineEnding};
 use crate::menu_bar::{self, EditOp, MenuState};
 use crate::preferences::{DEFAULT_FONT_SIZE, Preferences};
@@ -118,19 +119,19 @@ impl Rustepad {
         let name = self.document.display_name();
         let choice = ui
             .dialog(UNSAVED_DIALOG)
-            .title(format!("Save changes to \"{name}\"?"))
+            .title(tf("unsaved.title", &[("name", &name)]))
             .children(|ui| {
-                ui.text("Your changes will be lost if you don't save them.");
+                ui.text(t("unsaved.message"));
                 ui.row().w_fill().gap(8).children(|ui| {
                     ui.spacer();
                     let mut choice = None;
-                    if ui.button("Cancel").clicked() {
+                    if ui.button(t("common.cancel")).clicked() {
                         choice = Some(Choice::Cancel);
                     }
-                    if ui.button("Don't Save").clicked() {
+                    if ui.button(t("unsaved.discard")).clicked() {
                         choice = Some(Choice::Discard);
                     }
-                    if ui.button("Save").primary().clicked() {
+                    if ui.button(t("file.save")).primary().clicked() {
                         choice = Some(Choice::Save);
                     }
                     choice
@@ -168,7 +169,7 @@ impl Rustepad {
                 ui.text(message);
                 ui.row().w_fill().children(|ui| {
                     ui.spacer();
-                    ui.button("OK").primary().clicked()
+                    ui.button(t("common.ok")).primary().clicked()
                 })
             })
             .unwrap_or(false);
@@ -190,7 +191,7 @@ impl Rustepad {
             Ok(bytes) => self.load(path, bytes),
             Err(error) => self.show_error(
                 ui,
-                format!("Can't open \"{}\"", file_name(&path)),
+                tf("error.open_title", &[("name", &file_name(&path))]),
                 error.to_string(),
             ),
         }
@@ -298,7 +299,7 @@ impl Rustepad {
             Err(error) => {
                 self.show_error(
                     ui,
-                    format!("Can't save \"{}\"", file_name(&path)),
+                    tf("error.save_title", &[("name", &file_name(&path))]),
                     format!("{error} ({}).", self.document.encoding().label()),
                 );
                 return;
@@ -313,7 +314,7 @@ impl Rustepad {
             }
             Err(error) => self.show_error(
                 ui,
-                format!("Can't save \"{}\"", file_name(&path)),
+                tf("error.save_title", &[("name", &file_name(&path))]),
                 error.to_string(),
             ),
         }
@@ -557,8 +558,8 @@ impl Rustepad {
                 }
                 FileDialogOutcome::Unavailable => self.show_error(
                     ui,
-                    "Can't open a file".to_owned(),
-                    "This system has no file dialog.".to_owned(),
+                    t("error.no_dialog_open_title").to_owned(),
+                    t("error.no_dialog").to_owned(),
                 ),
                 _ => {}
             }
@@ -574,8 +575,8 @@ impl Rustepad {
                 }
                 FileDialogOutcome::Unavailable => self.show_error(
                     ui,
-                    "Can't save the file".to_owned(),
-                    "This system has no file dialog.".to_owned(),
+                    t("error.no_dialog_save_title").to_owned(),
+                    t("error.no_dialog").to_owned(),
                 ),
                 _ => {}
             }
@@ -622,7 +623,7 @@ impl Rustepad {
                 .unframed()
                 .h_fill()
                 .autofocus()
-                .aria_label("Document text");
+                .aria_label(t("editor.aria"));
             if monospaced {
                 editor = editor.mono();
             }
@@ -657,11 +658,19 @@ impl Rustepad {
         let start = self.selection.range.start;
         let matches = self.find.matches(&self.text, revision);
         let text = match matches.binary_search_by_key(&start, |m| m.start) {
-            _ if matches.is_empty() => "No results".to_owned(),
-            Ok(index) if matches[index] == self.selection.range => {
-                format!("{} of {}{}", index + 1, matches.len(), plus(matches.len()))
-            }
-            _ => format!("{} found{}", matches.len(), plus(matches.len())),
+            _ if matches.is_empty() => t("find.no_results").to_owned(),
+            Ok(index) if matches[index] == self.selection.range => tf(
+                "find.n_of_m",
+                &[
+                    ("index", &(index + 1)),
+                    ("total", &matches.len()),
+                    ("more", &plus(matches.len())),
+                ],
+            ),
+            _ => tf(
+                "find.n_found",
+                &[("total", &matches.len()), ("more", &plus(matches.len()))],
+            ),
         };
         (text, None)
     }

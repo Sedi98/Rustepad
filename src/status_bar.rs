@@ -3,6 +3,7 @@
 use cpui::{IconName, Side, Ui};
 
 use crate::encoding::FileEncoding;
+use crate::i18n::tf;
 use crate::line_ending::LineEnding;
 
 /// What the user picked in a status-bar menu.
@@ -33,9 +34,9 @@ pub fn show(
         .gap(2)
         .bg_muted()
         .children(|ui| {
-            ui.text(format_args!(
-                "Ln {}, Col {}",
-                position.line, position.column
+            ui.text(tf(
+                "status.position",
+                &[("line", &position.line), ("column", &position.column)],
             ))
             .text_sm()
             .muted();

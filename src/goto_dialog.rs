@@ -3,6 +3,7 @@
 use cpui::{Key, Ui};
 
 use crate::goto;
+use crate::i18n::t;
 
 pub const DIALOG: &str = "goto";
 
@@ -30,11 +31,11 @@ impl GoToDialog {
         let danger = ui.theme().danger;
         let mut confirmed = false;
         let mut cancelled = false;
-        ui.dialog(DIALOG).title("Go To Line").children(|ui| {
+        ui.dialog(DIALOG).title(t("goto.title")).children(|ui| {
             let input = ui
                 .text_input(&mut self.text)
-                .placeholder("Line number")
-                .aria_label("Line number")
+                .placeholder(t("goto.line_number"))
+                .aria_label(t("goto.line_number"))
                 .autofocus()
                 .response();
             if self.fresh {
@@ -49,8 +50,8 @@ impl GoToDialog {
             }
             ui.row().w_fill().gap(8).children(|ui| {
                 ui.spacer();
-                cancelled = ui.button("Cancel").clicked();
-                confirmed |= ui.button("Go To").primary().clicked();
+                cancelled = ui.button(t("common.cancel")).clicked();
+                confirmed |= ui.button(t("goto.go")).primary().clicked();
             });
         });
         if cancelled {

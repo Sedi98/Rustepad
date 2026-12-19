@@ -4,6 +4,8 @@
 use cpui::{Shortcut, Ui};
 
 use crate::actions::Command;
+use crate::document::APP_NAME;
+use crate::i18n::{t, tf};
 
 /// Edit-menu commands that act on the editor's selection and clipboard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,15 +30,15 @@ pub struct MenuState {
 pub fn show(ui: &mut Ui<'_>, state: &MenuState) -> Option<EditOp> {
     let mut chosen = None;
     ui.menu_bar().children(|ui| {
-        ui.menu("File").children(|ui| {
-            ui.menu_item("New").action(Command::NewFile);
-            ui.menu_item("Open…").action(Command::OpenFile);
-            ui.menu_item("Save").action(Command::SaveFile);
-            ui.menu_item("Save As…").action(Command::SaveFileAs);
+        ui.menu(t("menu.file")).children(|ui| {
+            ui.menu_item(t("file.new")).action(Command::NewFile);
+            ui.menu_item(t("file.open")).action(Command::OpenFile);
+            ui.menu_item(t("file.save")).action(Command::SaveFile);
+            ui.menu_item(t("file.save_as")).action(Command::SaveFileAs);
             ui.menu_separator();
-            ui.menu_item("Exit").action(Command::ExitApp);
+            ui.menu_item(t("file.exit")).action(Command::ExitApp);
         });
-        ui.menu("Edit").children(|ui| {
+        ui.menu(t("menu.edit")).children(|ui| {
             let mut op = |ui: &mut Ui<'_>, label: &str, key: Option<char>, enabled: bool, op| {
                 let mut item = ui.menu_item(label).disabled(!enabled);
                 if let Some(key) = key {
@@ -46,35 +48,57 @@ pub fn show(ui: &mut Ui<'_>, state: &MenuState) -> Option<EditOp> {
                     chosen = Some(op);
                 }
             };
-            op(ui, "Cut", Some('x'), state.has_selection, EditOp::Cut);
-            op(ui, "Copy", Some('c'), state.has_selection, EditOp::Copy);
-            op(ui, "Paste", Some('v'), true, EditOp::Paste);
-            op(ui, "Delete", None, state.has_selection, EditOp::Delete);
+            op(
+                ui,
+                t("edit.cut"),
+                Some('x'),
+                state.has_selection,
+                EditOp::Cut,
+            );
+            op(
+                ui,
+                t("edit.copy"),
+                Some('c'),
+                state.has_selection,
+                EditOp::Copy,
+            );
+            op(ui, t("edit.paste"), Some('v'), true, EditOp::Paste);
+            op(
+                ui,
+                t("edit.delete"),
+                None,
+                state.has_selection,
+                EditOp::Delete,
+            );
             ui.menu_separator();
-            ui.menu_item("Find…").action(Command::Find);
-            ui.menu_item("Find Next").action(Command::FindNext);
-            ui.menu_item("Find Previous").action(Command::FindPrevious);
-            ui.menu_item("Replace…").action(Command::Replace);
-            ui.menu_item("Go To Line…").action(Command::GoToLine);
+            ui.menu_item(t("edit.find")).action(Command::Find);
+            ui.menu_item(t("edit.find_next")).action(Command::FindNext);
+            ui.menu_item(t("edit.find_previous"))
+                .action(Command::FindPrevious);
+            ui.menu_item(t("edit.replace")).action(Command::Replace);
+            ui.menu_item(t("edit.go_to_line")).action(Command::GoToLine);
             ui.menu_separator();
-            op(ui, "Select All", Some('a'), true, EditOp::SelectAll);
-            ui.menu_item("Time/Date").action(Command::InsertDateTime);
+            op(ui, t("edit.select_all"), Some('a'), true, EditOp::SelectAll);
+            ui.menu_item(t("edit.time_date"))
+                .action(Command::InsertDateTime);
         });
-        ui.menu("Format").children(|ui| {
-            ui.menu_item("Word Wrap")
+        ui.menu(t("menu.format")).children(|ui| {
+            ui.menu_item(t("format.word_wrap"))
                 .checked(state.word_wrap)
                 .action(Command::ToggleWordWrap);
-            ui.menu_item("Font…").action(Command::ChooseFont);
+            ui.menu_item(t("format.font")).action(Command::ChooseFont);
         });
-        ui.menu("View").children(|ui| {
-            ui.menu_item("Status Bar")
+        ui.menu(t("menu.view")).children(|ui| {
+            ui.menu_item(t("view.status_bar"))
                 .checked(state.status_bar)
                 .action(Command::ToggleStatusBar);
         });
-        ui.menu("Help").children(|ui| {
-            ui.menu_item("Shortcuts").action(Command::ShowShortcuts);
+        ui.menu(t("menu.help")).children(|ui| {
+            ui.menu_item(t("help.shortcuts"))
+                .action(Command::ShowShortcuts);
             ui.menu_separator();
-            ui.menu_item("About Rustepad").action(Command::ShowAbout);
+            ui.menu_item(tf("help.about", &[("app", &APP_NAME)]))
+                .action(Command::ShowAbout);
         });
     });
     chosen

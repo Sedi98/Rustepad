@@ -69,6 +69,27 @@ as, `F` find, `H` replace (`Cmd+Shift+F` on macOS), `G` go to line, `A` select a
   `settings.json` in the platform config directory (`%APPDATA%\Rustepad`, `~/Library/Application
   Support/Rustepad`, `~/.config/Rustepad`).
 
+## Languages
+
+Rustepad shows its menus, dialogs and messages in the system language, on Windows, macOS and Linux. Built in:
+English, Arabic, Azerbaijani, Chinese (Simplified and Traditional), Dutch, French, German, Hindi,
+Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Thai, Turkish, Ukrainian and
+Vietnamese. Any other system language falls back to English. Text the toolkit draws itself (the
+file picker, the editor's right-click menu) is not translated.
+
+The texts are plain JSON files in [`locales/`](locales), one `"key": "text"` pair each; `{name}` marks a
+value the program fills in and must stay. Editing them needs no code change:
+
+- **Fix or improve a built-in translation:** edit `locales/<code>.json` and rebuild.
+- **Without rebuilding:** put a file of the same name in `<config dir>/Rustepad/locales/` (next to
+  `settings.json`). It is read at start-up and may hold only the keys you want to change.
+- **Add a language:** copy `locales/en.json` to `<config dir>/Rustepad/locales/<code>.json` (for
+  example `sv.json`, or `pt-BR.json` for one region only) and translate it. Missing keys use English.
+  To ship it built in, add the file to `locales/` and one line to `BUILT_IN` in `src/i18n.rs`.
+- **Try a language:** `RUSTEPAD_LANG=de rustepad` (or `$env:RUSTEPAD_LANG="de"` in PowerShell).
+
+A test checks that every built-in file has exactly the keys and `{placeholders}` of `en.json`.
+
 ## Differences from Windows Notepad
 
 - Plain ASCII files are treated as UTF-8, not ANSI, so typing a non-ASCII character never silently turns

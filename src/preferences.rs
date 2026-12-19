@@ -4,6 +4,8 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+use crate::i18n::tf;
+
 pub const MIN_FONT_SIZE: f32 = 6.0;
 pub const MAX_FONT_SIZE: f32 = 96.0;
 /// Size shown in the Font dialog while the user has not chosen one.
@@ -89,11 +91,13 @@ pub struct FontSizeError;
 
 impl fmt::Display for FontSizeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "Enter a size between {} and {}.",
-            MIN_FONT_SIZE as u32, MAX_FONT_SIZE as u32
-        )
+        f.write_str(&tf(
+            "font.size_error",
+            &[
+                ("min", &(MIN_FONT_SIZE as u32)),
+                ("max", &(MAX_FONT_SIZE as u32)),
+            ],
+        ))
     }
 }
 

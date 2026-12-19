@@ -5,6 +5,7 @@ use std::ops::Range;
 use cpui::{IconName, Key, Ui};
 
 use crate::find::{Matcher, SearchOptions};
+use crate::i18n::t;
 
 /// Matches highlighted in the editor at most; counting stops there too.
 pub const MAX_MATCHES: usize = 5000;
@@ -154,12 +155,12 @@ impl FindPanel {
                     IconName::ChevronRight
                 };
                 if ui
-                    .button("Toggle replace")
+                    .button(t("find.toggle_replace"))
                     .icon(icon)
                     .ghost()
                     .icon_only()
                     .small()
-                    .tooltip("Toggle replace")
+                    .tooltip(t("find.toggle_replace"))
                     .clicked()
                 {
                     replace = !replace;
@@ -168,8 +169,8 @@ impl FindPanel {
 
                 let query = ui
                     .text_input(&mut self.query)
-                    .placeholder("Find")
-                    .aria_label("Find")
+                    .placeholder(t("find.find"))
+                    .aria_label(t("find.find"))
                     .w(260)
                     .small()
                     .autofocus()
@@ -214,34 +215,34 @@ impl FindPanel {
                 }
                 ui.spacer();
                 if ui
-                    .button("Previous match")
+                    .button(t("find.previous"))
                     .icon(IconName::ChevronUp)
                     .ghost()
                     .icon_only()
                     .small()
-                    .tooltip("Previous match")
+                    .tooltip(t("find.previous"))
                     .clicked()
                 {
                     events.push(PanelEvent::Previous);
                 }
                 if ui
-                    .button("Next match")
+                    .button(t("find.next"))
                     .icon(IconName::ChevronDown)
                     .ghost()
                     .icon_only()
                     .small()
-                    .tooltip("Next match")
+                    .tooltip(t("find.next"))
                     .clicked()
                 {
                     events.push(PanelEvent::Next);
                 }
                 if ui
-                    .button("Close")
+                    .button(t("common.close"))
                     .icon(IconName::Close)
                     .ghost()
                     .icon_only()
                     .small()
-                    .tooltip("Close")
+                    .tooltip(t("common.close"))
                     .clicked()
                 {
                     events.push(PanelEvent::Close);
@@ -253,8 +254,8 @@ impl FindPanel {
                     ui.row().w(28).children(|_| {});
                     let replacement = ui
                         .text_input(&mut self.replacement)
-                        .placeholder("Replace")
-                        .aria_label("Replace with")
+                        .placeholder(t("find.replace"))
+                        .aria_label(t("find.replace_with"))
                         .w(260)
                         .small()
                         .response();
@@ -268,10 +269,10 @@ impl FindPanel {
                     if ui.key_pressed_on(&replacement, Key::Escape) {
                         events.push(PanelEvent::Close);
                     }
-                    if ui.button("Replace").small().clicked() {
+                    if ui.button(t("find.replace")).small().clicked() {
                         events.push(PanelEvent::Replace);
                     }
-                    if ui.button("Replace All").small().clicked() {
+                    if ui.button(t("find.replace_all")).small().clicked() {
                         events.push(PanelEvent::ReplaceAll);
                     }
                 });

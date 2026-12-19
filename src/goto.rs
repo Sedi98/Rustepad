@@ -2,6 +2,8 @@
 
 use std::fmt;
 
+use crate::i18n::{t, tf};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GoToError {
     NotANumber,
@@ -11,9 +13,9 @@ pub enum GoToError {
 impl fmt::Display for GoToError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            GoToError::NotANumber => f.write_str("Enter a line number."),
+            GoToError::NotANumber => f.write_str(t("goto.not_a_number")),
             GoToError::OutOfRange { total } => {
-                write!(f, "The line number must be between 1 and {total}.")
+                f.write_str(&tf("goto.out_of_range", &[("total", total)]))
             }
         }
     }

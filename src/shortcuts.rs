@@ -2,6 +2,8 @@
 
 use cpui::Ui;
 
+use crate::i18n::t;
+
 /// Modifier name shown for the primary shortcut key (Cmd on macOS, Ctrl elsewhere).
 const fn primary() -> &'static str {
     if cfg!(target_os = "macos") {
@@ -27,55 +29,55 @@ pub fn sections() -> Vec<(&'static str, Vec<(String, &'static str)>)> {
     };
     vec![
         (
-            "File",
+            t("shortcuts.group.file"),
             vec![
-                (k("N"), "New file"),
-                (k("O"), "Open file"),
-                (k("S"), "Save"),
-                (k("Shift+S"), "Save As"),
+                (k("N"), t("shortcuts.new_file")),
+                (k("O"), t("shortcuts.open_file")),
+                (k("S"), t("shortcuts.save")),
+                (k("Shift+S"), t("shortcuts.save_as")),
             ],
         ),
         (
-            "Edit",
+            t("shortcuts.group.edit"),
             vec![
-                (k("Z"), "Undo"),
-                (redo, "Redo"),
-                (k("X"), "Cut"),
-                (k("C"), "Copy"),
-                (k("V"), "Paste"),
-                (k("A"), "Select all"),
-                ("F5".into(), "Insert time and date"),
+                (k("Z"), t("shortcuts.undo")),
+                (redo, t("shortcuts.redo")),
+                (k("X"), t("shortcuts.cut")),
+                (k("C"), t("shortcuts.copy")),
+                (k("V"), t("shortcuts.paste")),
+                (k("A"), t("shortcuts.select_all")),
+                ("F5".into(), t("shortcuts.insert_time_date")),
             ],
         ),
         (
-            "Find",
+            t("shortcuts.group.find"),
             vec![
-                (k("F"), "Find"),
-                (replace, "Replace"),
-                ("F3".into(), "Find next"),
-                ("Shift+F3".into(), "Find previous"),
-                (k("G"), "Go to line"),
+                (k("F"), t("shortcuts.find")),
+                (replace, t("shortcuts.replace")),
+                ("F3".into(), t("shortcuts.find_next")),
+                ("Shift+F3".into(), t("shortcuts.find_previous")),
+                (k("G"), t("shortcuts.go_to_line")),
             ],
         ),
         (
-            "Navigation and selection",
+            t("shortcuts.group.navigation"),
             vec![
-                ("Home / End".into(), "Start / end of line"),
-                (k("Home"), "Start of document"),
-                (k("End"), "End of document"),
-                (k("Left / Right"), "Move by word"),
-                ("PageUp / PageDown".into(), "Scroll by page"),
-                ("Shift+Arrows".into(), "Extend selection"),
-                (k("Shift+Left / Right"), "Select by word"),
+                ("Home / End".into(), t("shortcuts.line_start_end")),
+                (k("Home"), t("shortcuts.document_start")),
+                (k("End"), t("shortcuts.document_end")),
+                (k("Left / Right"), t("shortcuts.move_by_word")),
+                ("PageUp / PageDown".into(), t("shortcuts.scroll_page")),
+                ("Shift+Arrows".into(), t("shortcuts.extend_selection")),
+                (k("Shift+Left / Right"), t("shortcuts.select_by_word")),
             ],
         ),
         (
-            "Text",
+            t("shortcuts.group.text"),
             vec![
-                ("Tab".into(), "Indent"),
-                ("Shift+Tab".into(), "Outdent"),
-                (k("Backspace"), "Delete previous word"),
-                (k("Delete"), "Delete next word"),
+                ("Tab".into(), t("shortcuts.indent")),
+                ("Shift+Tab".into(), t("shortcuts.outdent")),
+                (k("Backspace"), t("shortcuts.delete_previous_word")),
+                (k("Delete"), t("shortcuts.delete_next_word")),
             ],
         ),
     ]
@@ -88,7 +90,7 @@ pub const DIALOG: &str = "shortcuts";
 pub fn show(ui: &mut Ui<'_>) {
     let closed = ui
         .dialog(DIALOG)
-        .title("Keyboard Shortcuts")
+        .title(t("shortcuts.title"))
         .children(|ui| {
             ui.scroll().w_fill().max_h(440).children(|ui| {
                 ui.column().w_fill().gap(18).children(|ui| {
@@ -105,7 +107,7 @@ pub fn show(ui: &mut Ui<'_>) {
                                     ui.row().gap(4).children(|ui| {
                                         for (i, key) in keys.split(" / ").enumerate() {
                                             if i > 0 {
-                                                ui.text("or").text_sm().muted();
+                                                ui.text(t("shortcuts.or")).text_sm().muted();
                                             }
                                             for cap in key.split('+') {
                                                 ui.kbd(cap.trim());
@@ -120,7 +122,7 @@ pub fn show(ui: &mut Ui<'_>) {
             });
             ui.row().w_fill().children(|ui| {
                 ui.spacer();
-                ui.button("OK").primary().clicked()
+                ui.button(t("common.ok")).primary().clicked()
             })
         })
         .unwrap_or(false);

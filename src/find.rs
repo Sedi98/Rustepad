@@ -163,7 +163,12 @@ fn short_error(message: &str) -> String {
         .lines()
         .rev()
         .find_map(|line| line.trim().strip_prefix("error: "))
-        .unwrap_or_else(|| message.lines().next().unwrap_or("Invalid expression"))
+        .unwrap_or_else(|| {
+            message
+                .lines()
+                .next()
+                .unwrap_or(crate::i18n::t("error.invalid_expression"))
+        })
         .to_owned()
 }
 

@@ -2,6 +2,8 @@
 
 use cpui::{Key, Ui};
 
+use crate::document::APP_NAME;
+use crate::i18n::{t, tf};
 use crate::preferences::{self, DEFAULT_FONT_SIZE};
 
 pub const DIALOG: &str = "font";
@@ -62,23 +64,23 @@ impl FontDialog {
             .options
             .iter()
             .find(|(family, _)| *family == self.family)
-            .map_or("Default", |(_, name)| name.as_str())
+            .map_or(t("common.default"), |(_, name)| name.as_str())
             .to_owned();
-        ui.dialog(DIALOG).title("Font").children(|ui| {
+        ui.dialog(DIALOG).title(t("font.title")).children(|ui| {
             ui.column().w_fill().gap(16).children(|ui| {
                 ui.row().w_fill().gap(12).children(|ui| {
                     ui.column().w_fill().gap(6).children(|ui| {
-                        ui.text("Font").text_sm().font_medium();
+                        ui.text(t("font.font")).text_sm().font_medium();
                         ui.combobox(&mut self.family, &self.options)
-                            .placeholder("Default")
+                            .placeholder(t("common.default"))
                             .w_fill();
                     });
                     ui.column().w(96).gap(6).children(|ui| {
-                        ui.text("Size").text_sm().font_medium();
+                        ui.text(t("font.size")).text_sm().font_medium();
                         let input = ui
                             .text_input(&mut self.size)
-                            .placeholder("Size")
-                            .aria_label("Size")
+                            .placeholder(t("font.size"))
+                            .aria_label(t("font.size"))
                             .w_fill()
                             .response();
                         if self.fresh {
@@ -90,7 +92,7 @@ impl FontDialog {
                     });
                 });
                 ui.column().w_fill().gap(6).children(|ui| {
-                    ui.text("Preview").text_sm().font_medium();
+                    ui.text(t("font.preview")).text_sm().font_medium();
                     let theme = ui.theme();
                     ui.with_theme(theme.with_font_size(preview_size), |ui| {
                         ui.column()
@@ -110,7 +112,7 @@ impl FontDialog {
                         .muted();
                 });
                 if self.family != self.applied_family {
-                    ui.text("The new font family is used the next time Rustepad starts.")
+                    ui.text(tf("font.restart_note", &[("app", &APP_NAME)]))
                         .text_sm()
                         .muted();
                 }
@@ -119,8 +121,8 @@ impl FontDialog {
                 }
                 ui.row().w_fill().gap(8).children(|ui| {
                     ui.spacer();
-                    cancelled = ui.button("Cancel").clicked();
-                    confirmed |= ui.button("OK").primary().clicked();
+                    cancelled = ui.button(t("common.cancel")).clicked();
+                    confirmed |= ui.button(t("common.ok")).primary().clicked();
                 });
             });
         });
@@ -155,7 +157,7 @@ fn installed_families() -> Vec<(String, String)> {
         .collect();
     names.sort_unstable_by_key(|name| name.to_lowercase());
     names.dedup();
-    std::iter::once((String::new(), "Default".to_owned()))
+    std::iter::once((String::new(), t("common.default").to_owned()))
         .chain(names.into_iter().map(|name| (name.clone(), name)))
         .collect()
 }

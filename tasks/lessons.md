@@ -29,3 +29,7 @@ Rules distilled from corrections and from mistakes found while building Rustepad
 - **Never leave a mutated source file behind:** a background `cargo test` left running after a timeout can keep an exe locked and silently test the wrong code.
 - **A question is not a request.** "Is there another way?" means research and answer; change code only when told to.
 - **`big.txt`** (200k lines, 14 MB, CRLF) lives in the project root for manual big-file checks (release build only).
+
+## Localization
+- **Every user-visible text goes through `i18n::t`/`tf`** with a key in `locales/en.json`; never add a literal. Add the key to all 21 files (a test fails otherwise). `t` needs a `'static` key, so use a literal, not a computed string.
+- **Tests run in English** (`cfg!(test)` ignores the system language), so UI tests may keep finding controls by their English label. Technical names (UTF-8, ANSI, `Windows (CRLF)`, `Aa`, key names) are deliberately not translated.
