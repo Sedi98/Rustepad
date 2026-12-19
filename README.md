@@ -1,5 +1,8 @@
 # Rustepad
 
+[![CI](https://github.com/Sedi98/Rustepad/actions/workflows/ci.yml/badge.svg)](https://github.com/Sedi98/Rustepad/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A cross-platform text editor in the spirit of classic Windows Notepad, written in Rust with
 [GPUI Kit](https://gpui-kit.com). The menu bar lives inside the window, so the app looks and behaves the
 same on Windows, macOS and Linux.
@@ -61,3 +64,13 @@ Logic that does not need a window (`encoding`, `line_ending`, `document`, `goto`
 `settings`, `datetime`) is kept free of GPUI and unit-tested. `app.rs` is the root view, `menu_bar.rs` and
 `status_bar.rs` build the chrome, and `goto_dialog.rs`, `font_dialog.rs` and `about.rs` are the dialogs.
 `tasks/todo.md` holds the plan, the milestone log and what was verified (and what was not).
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately as described in
+[SECURITY.md](SECURITY.md). Release notes are in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Sedi98

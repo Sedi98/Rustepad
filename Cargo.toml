@@ -2,6 +2,13 @@
 name = "rustepad"
 version = "0.1.0"
 edition = "2024"
+description = "A cross-platform Notepad-style text editor written in Rust with GPUI Kit"
+license = "MIT"
+repository = "https://github.com/Sedi98/Rustepad"
+readme = "README.md"
+keywords = ["editor", "notepad", "text-editor", "gpui"]
+categories = ["text-editors", "gui"]
+publish = false
 
 [dependencies]
 gpui-kit = "1.0.0"
