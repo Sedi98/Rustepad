@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Changed
+- The UI is now built on [CPUI](https://github.com/DEEIX-AI/cpui) (CPU-rendered, immediate mode) instead of GPUI Kit.
+- Redesigned Font dialog (with preview), status bar and Keyboard Shortcuts dialog.
+- Builds on stable Rust (the nightly pin is gone).
+- The Find/Replace bar is now Rustepad's own (same options: match case, whole word, regex).
+
+### Removed
+- Edit ▸ Undo/Redo menu items (Ctrl+Z / Ctrl+Y still work); CPUI cannot trigger them from a menu.
+- Progressive loading of large files: they now load in one go (14 MB opens in about half a second).
+
+### Known differences
+- A newly chosen font family is applied the next time Rustepad starts; the size applies immediately.
+
 
 ## [0.1.0]
 
@@ -14,12 +29,13 @@ All notable changes to this project are documented here. The format is based on
   (AppImage, deb, rpm, Flatpak, Snap, archive; x64 and ARM64).
 - Open-source project files: MIT license, contributing guide, code of conduct, security policy,
   support guide, issue/PR templates, CI and release workflows.
-- Notepad-style editor on CPUI with in-window menu bar and status bar.
+- Notepad-style editor on GPUI Kit with in-window menu bar and status bar.
 - File New/Open/Save/Save As with unsaved-changes prompt.
 - Encodings: UTF-8 (with/without BOM), UTF-16 LE/BE, ANSI (windows-1252); line endings CRLF/LF/CR.
 - Find, Find Next/Previous, Replace (match case, whole word, regex), Go To Line, Time/Date.
 - Word wrap, font dialog, persistent settings and window geometry.
 - Progressive loading of large files.
 
-[Unreleased]: https://github.com/Sedi98/Rustepad/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Sedi98/Rustepad/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Sedi98/Rustepad/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Sedi98/Rustepad/releases/tag/v0.1.0
