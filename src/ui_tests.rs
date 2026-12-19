@@ -566,17 +566,19 @@ fn press(cx: &mut TestAppContext, handle: AnyWindowHandle, key: &str) {
     settle(cx, handle);
 }
 
+/// Replace shortcut: Cmd+H hides the app on macOS, so Replace is Cmd+Shift+F there.
+#[cfg(target_os = "macos")]
+const REPLACE_KEY: &str = "secondary-shift-f";
+#[cfg(not(target_os = "macos"))]
+const REPLACE_KEY: &str = "secondary-h";
+
 /// Open the panel with a real shortcut while the editor has focus.
 fn open_find(cx: &mut TestAppContext, handle: AnyWindowHandle, text: &str, replace: bool) {
     type_text(cx, handle, text);
     press(
         cx,
         handle,
-        if replace {
-            "secondary-h"
-        } else {
-            "secondary-f"
-        },
+        if replace { REPLACE_KEY } else { "secondary-f" },
     );
     assert!(present(cx, handle, "next"), "search panel did not open");
 }
@@ -750,7 +752,7 @@ fn replace_all_button_replaces_every_match_and_marks_dirty(cx: &mut TestAppConte
     let handle = open(cx, Some(path.clone()));
     settle(cx, handle);
     // Open the panel without typing so the freshly loaded file is still clean.
-    press(cx, handle, "secondary-h");
+    press(cx, handle, REPLACE_KEY);
     fill(cx, handle, 0, "foo");
     fill(cx, handle, 1, "baz");
     click_settled(cx, handle, "replace-all");
