@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- Windows installer: optional "Open with Rustepad" file context-menu entry and optional "Add to PATH" so `rustepad` runs from a terminal.
+- macOS `.pkg` installer with an optional `rustepad` terminal command; Finder's "Open With" now lists Rustepad for any file. Linux packages already install `/usr/bin/rustepad`; the desktop entry now also lists Rustepad under "Open With" for any file.
+
 ## [0.2.0]
 
 ### Changed

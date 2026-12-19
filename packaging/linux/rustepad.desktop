@@ -7,6 +7,6 @@ Exec=rustepad %F
 Icon=rustepad
 Terminal=false
 Categories=Utility;TextEditor;
-MimeType=text/plain;
+MimeType=text/plain;application/octet-stream;
 Keywords=notepad;text;editor;
 StartupWMClass=rustepad

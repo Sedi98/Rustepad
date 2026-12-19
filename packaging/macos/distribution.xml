@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Rustepad</title>
+  <options customize="always" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+  <choices-outline>
+    <line choice="app"/>
+    <line choice="cli"/>
+  </choices-outline>
+  <choice id="app" title="Rustepad" description="Install Rustepad.app into Applications. It then appears in Finder's &quot;Open With&quot; menu for files." enabled="false" selected="true">
+    <pkg-ref id="io.github.sedi98.Rustepad.app"/>
+  </choice>
+  <choice id="cli" title="Terminal command" description="Install a `rustepad` command in /usr/local/bin so you can run `rustepad file.txt` from the terminal." start_selected="true">
+    <pkg-ref id="io.github.sedi98.Rustepad.cli"/>
+  </choice>
+  <pkg-ref id="io.github.sedi98.Rustepad.app" version="@VERSION@">app.pkg</pkg-ref>
+  <pkg-ref id="io.github.sedi98.Rustepad.cli" version="@VERSION@">cli.pkg</pkg-ref>
+</installer-gui-script>

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Terminal launcher installed to /usr/local/bin/rustepad by the macOS installer.
+if [ "$#" -eq 0 ]; then
+  exec open -a Rustepad
+fi
+# Resolve to absolute paths: `open` runs the app from a different working directory.
+for f in "$@"; do
+  case "$f" in /*) ;; *) f="$PWD/$f" ;; esac
+  set -- "$@" "$f"; shift
+done
+exec open -a Rustepad "$@"

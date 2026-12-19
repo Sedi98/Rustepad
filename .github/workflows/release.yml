@@ -53,6 +53,7 @@ jobs:
           bash packaging/macos/bundle.sh "$version" stage
           ditto -c -k --keepParent stage/Rustepad.app "dist/Rustepad-macos-${{ matrix.arch }}.zip"
           mkdir dmg && cp -R stage/Rustepad.app dmg/ && ln -s /Applications dmg/Applications
+          bash packaging/macos/pkg.sh "$version" stage/Rustepad.app "dist/Rustepad-macos-${{ matrix.arch }}.pkg"
           hdiutil create -volname Rustepad -srcfolder dmg -ov -format UDZO "dist/Rustepad-macos-${{ matrix.arch }}.dmg"
       - uses: actions/upload-artifact@v7
         with: { name: "macos-${{ matrix.arch }}", path: dist/* }
@@ -149,6 +150,7 @@ jobs:
             echo "| --- | --- | --- |"
             echo "| Windows installer | $(l x64 Rustepad-windows-x64-setup.exe) | — |"
             echo "| Windows portable ZIP | $(l x64 Rustepad-windows-x64-portable.zip) | — |"
+            echo "| macOS installer (PKG) | $(l Intel Rustepad-macos-x64.pkg) | $(l 'Apple silicon' Rustepad-macos-arm64.pkg) |"
             echo "| macOS DMG | $(l Intel Rustepad-macos-x64.dmg) | $(l 'Apple silicon' Rustepad-macos-arm64.dmg) |"
             echo "| macOS ZIP | $(l Intel Rustepad-macos-x64.zip) | $(l 'Apple silicon' Rustepad-macos-arm64.zip) |"
             echo "| Linux AppImage | $(l x64 Rustepad-linux-x64.AppImage) | $(l ARM64 Rustepad-linux-arm64.AppImage) |"
