@@ -1,100 +1,74 @@
 //! Edit ▸ Go To Line dialog.
 
-use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::component::WindowExt as _;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::dialog::DialogFooter;
-use gpui_kit::component::input::{Input, InputState, Position, TextareaState};
-use gpui_kit::component::v_flex;
-use gpui_kit::*;
+use cpui::{Key, Ui};
 
 use crate::goto;
 
-/// Content of the dialog: the line-number field and the validation message under it.
-struct GoToLine {
-    editor: Entity<TextareaState>,
-    input: Entity<InputState>,
-    error: Option<SharedString>,
+pub const DIALOG: &str = "goto";
+
+/// State of the dialog: the line-number field and the validation message under it.
+#[derive(Default)]
+pub struct GoToDialog {
+    text: String,
+    error: Option<String>,
+    /// The field still has to be focused and its prefilled number selected.
+    fresh: bool,
 }
 
-impl GoToLine {
-    fn new(editor: Entity<TextareaState>, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let current_line = editor.read(cx).cursor_position().line + 1;
-        let input = cx.new(|cx| {
-            let mut state = InputState::new(window, cx).placeholder("Line number");
-            state.set_value(current_line.to_string(), window, cx);
-            state
-        });
-        input.update(cx, |state, cx| {
-            state.focus(window, cx);
-            // Typing replaces the prefilled current line number.
-            state.select_all(window, cx);
-        });
-        Self {
-            editor,
-            input,
-            error: None,
-        }
+impl GoToDialog {
+    /// Open the dialog prefilled with the current (1-based) line.
+    pub fn open(&mut self, ui: &mut Ui<'_>, current_line: usize) {
+        self.text = current_line.to_string();
+        self.error = None;
+        self.fresh = true;
+        ui.open_dialog(DIALOG);
     }
 
-    /// Move the caret to the requested line. Returns whether the dialog may close.
-    fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let total = goto::line_count(&self.editor.read(cx).value());
-        match goto::parse_line(&self.input.read(cx).value(), total) {
+    /// Declare the dialog. Returns the 0-based line to go to once a valid one is confirmed, and
+    /// closes the dialog then; an invalid number keeps it open with a message.
+    pub fn show(&mut self, ui: &mut Ui<'_>, total_lines: usize) -> Option<usize> {
+        let danger = ui.theme().danger;
+        let mut confirmed = false;
+        let mut cancelled = false;
+        ui.dialog(DIALOG).title("Go To Line").children(|ui| {
+            let input = ui
+                .text_input(&mut self.text)
+                .placeholder("Line number")
+                .aria_label("Line number")
+                .autofocus()
+                .response();
+            if self.fresh {
+                // Typing replaces the prefilled current line number.
+                ui.select_text(&input, 0..self.text.len());
+                self.fresh = false;
+            }
+            // Enter confirms; an invalid line keeps the dialog open with the message shown.
+            confirmed |= ui.key_pressed_on(&input, Key::Enter);
+            if let Some(error) = &self.error {
+                ui.text(error).text_sm().text_color(danger);
+            }
+            ui.row().w_fill().gap(8).children(|ui| {
+                ui.spacer();
+                cancelled = ui.button("Cancel").clicked();
+                confirmed |= ui.button("Go To").primary().clicked();
+            });
+        });
+        if cancelled {
+            ui.close_dialog(DIALOG);
+            return None;
+        }
+        if !confirmed {
+            return None;
+        }
+        match goto::parse_line(&self.text, total_lines) {
             Ok(line) => {
-                self.editor.update(cx, |state, cx| {
-                    state.set_cursor_position(Position::new(line as u32, 0), window, cx);
-                    state.focus(window, cx);
-                });
-                true
+                ui.close_dialog(DIALOG);
+                Some(line)
             }
             Err(error) => {
-                self.error = Some(error.to_string().into());
-                cx.notify();
-                false
+                self.error = Some(error.to_string());
+                None
             }
         }
     }
-}
-
-impl Render for GoToLine {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        v_flex().gap_2().child(Input::new(&self.input)).children(
-            self.error
-                .clone()
-                .map(|error| div().text_sm().text_color(cx.theme().danger).child(error)),
-        )
-    }
-}
-
-pub fn open(editor: Entity<TextareaState>, window: &mut Window, cx: &mut App) {
-    let content = cx.new(|cx| GoToLine::new(editor, window, cx));
-    window.open_dialog(cx, move |dialog, _, _| {
-        let button_view = content.clone();
-        let enter_view = content.clone();
-        dialog
-            .title("Go To Line")
-            .child(content.clone())
-            // Enter confirms the dialog; an invalid line keeps it open with the message shown.
-            .on_ok(move |_, window, cx| confirm(&enter_view, window, cx))
-            .footer(
-                DialogFooter::new()
-                    .child(
-                        Button::new("goto-cancel")
-                            .label("Cancel")
-                            .on_click(|_, window, cx| window.close_dialog(cx)),
-                    )
-                    .child(Button::new("goto-ok").primary().label("Go To").on_click(
-                        move |_, window, cx| {
-                            if confirm(&button_view, window, cx) {
-                                window.close_dialog(cx);
-                            }
-                        },
-                    )),
-            )
-    });
-}
-
-fn confirm(view: &Entity<GoToLine>, window: &mut Window, cx: &mut App) -> bool {
-    view.update(cx, |this, cx| this.submit(window, cx))
 }

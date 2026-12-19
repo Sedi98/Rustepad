@@ -1,15 +1,16 @@
 //! Status bar: caret position on the left, file format pickers on the right.
 
-use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::component::Sizable as _;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
-use gpui_kit::component::status_bar::StatusBar;
-use gpui_kit::*;
+use cpui::{IconName, Side, Ui};
 
-use crate::app::RustepadView;
 use crate::encoding::FileEncoding;
 use crate::line_ending::LineEnding;
+
+/// What the user picked in a status-bar menu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Change {
+    Encoding(FileEncoding),
+    LineEnding(LineEnding),
+}
 
 /// 1-based position as shown to the user.
 pub struct CaretPosition {
@@ -17,69 +18,64 @@ pub struct CaretPosition {
     pub column: usize,
 }
 
-pub fn status_bar(
-    view: &Entity<RustepadView>,
+pub fn show(
+    ui: &mut Ui<'_>,
     position: CaretPosition,
     encoding: FileEncoding,
     line_ending: LineEnding,
-    loading_percent: Option<u8>,
-    cx: &App,
-) -> impl IntoElement + use<> {
-    let encoding_view = view.clone();
-    let line_ending_view = view.clone();
-    StatusBar::new()
-        .border_t_1()
-        .border_color(cx.theme().border)
-        .px_2()
-        .left(match loading_percent {
-            Some(percent) => format!(
-                "Ln {}, Col {}  ·  Loading {percent}%",
+) -> Option<Change> {
+    let mut change = None;
+    ui.separator();
+    ui.row()
+        .w_fill()
+        .px(10)
+        .py(3)
+        .gap(2)
+        .bg_muted()
+        .children(|ui| {
+            ui.text(format_args!(
+                "Ln {}, Col {}",
                 position.line, position.column
-            ),
-            None => format!("Ln {}, Col {}", position.line, position.column),
-        })
-        .right(
-            Button::new("status-line-ending")
+            ))
+            .text_sm()
+            .muted();
+            ui.spacer();
+
+            let trigger = ui
+                .button(line_ending.label())
                 .ghost()
-                .xsmall()
-                .label(line_ending.label())
-                .dropdown_menu(move |menu, _, _| {
-                    let mut menu = menu.accessibility_label("Line endings");
-                    for option in LineEnding::ALL {
-                        let view = line_ending_view.clone();
-                        menu = menu.item(
-                            PopupMenuItem::new(option.label())
-                                .checked(option == line_ending)
-                                .on_click(move |_, window, cx| {
-                                    view.update(cx, |this, cx| {
-                                        this.set_line_ending(option, window, cx)
-                                    });
-                                }),
-                        );
+                .small()
+                .icon_end(IconName::ChevronUp)
+                .response();
+            ui.dropdown_menu(&trigger).side(Side::Top).children(|ui| {
+                for option in LineEnding::ALL {
+                    if ui
+                        .menu_item(option.label())
+                        .checked(option == line_ending)
+                        .clicked()
+                    {
+                        change = Some(Change::LineEnding(option));
                     }
-                    menu
-                }),
-        )
-        .right(
-            Button::new("status-encoding")
+                }
+            });
+
+            let trigger = ui
+                .button(encoding.label())
                 .ghost()
-                .xsmall()
-                .label(encoding.label())
-                .dropdown_menu(move |menu, _, _| {
-                    let mut menu = menu.accessibility_label("Encoding");
-                    for option in FileEncoding::ALL {
-                        let view = encoding_view.clone();
-                        menu = menu.item(
-                            PopupMenuItem::new(option.label())
-                                .checked(option == encoding)
-                                .on_click(move |_, window, cx| {
-                                    view.update(cx, |this, cx| {
-                                        this.set_encoding(option, window, cx)
-                                    });
-                                }),
-                        );
+                .small()
+                .icon_end(IconName::ChevronUp)
+                .response();
+            ui.dropdown_menu(&trigger).side(Side::Top).children(|ui| {
+                for option in FileEncoding::ALL {
+                    if ui
+                        .menu_item(option.label())
+                        .checked(option == encoding)
+                        .clicked()
+                    {
+                        change = Some(Change::Encoding(option));
                     }
-                    menu
-                }),
-        )
+                }
+            });
+        });
+    change
 }

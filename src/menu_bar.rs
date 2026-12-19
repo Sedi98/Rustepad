@@ -1,126 +1,81 @@
-//! In-window menu bar. Built from gpui-kit components so it looks and behaves the same on
-//! every platform (no native OS menu).
+//! In-window menu bar. Drawn by CPUI itself, so it looks and behaves the same on every platform
+//! (no native OS menu).
 
-use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::component::Sizable as _;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::h_flex;
-use gpui_kit::component::input::{
-    Copy, Cut, Delete, Paste, Replace, Search, SelectAll, TextareaState, Undo,
-};
-use gpui_kit::component::menu::DropdownMenu as _;
-use gpui_kit::*;
+use cpui::{Shortcut, Ui};
 
-use crate::actions::{
-    ChooseFont, ExitApp, FindNext, FindPrevious, GoToLine, InsertDateTime, NewFile, OpenFile,
-    SaveFile, SaveFileAs, ShowAbout, ToggleStatusBar, ToggleWordWrap,
-};
-use crate::preferences::Preferences;
+use crate::actions::Command;
 
-pub fn menu_bar(
-    editor: &Entity<TextareaState>,
-    preferences: &Preferences,
-    cx: &App,
-) -> impl IntoElement {
-    h_flex()
-        .flex_none()
-        .gap_0p5()
-        .px_1()
-        .py_0p5()
-        .border_b_1()
-        .border_color(cx.theme().border)
-        .child(file_menu(editor, cx))
-        .child(edit_menu(editor, cx))
-        .child(format_menu(editor, preferences.word_wrap(), cx))
-        .child(view_menu(editor, preferences.show_status_bar(), cx))
-        .child(help_menu(editor, cx))
+/// Edit-menu commands that act on the editor's selection and clipboard.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EditOp {
+    Cut,
+    Copy,
+    Paste,
+    Delete,
+    SelectAll,
 }
 
-fn help_menu(editor: &Entity<TextareaState>, cx: &App) -> impl IntoElement {
-    let action_context = editor.read(cx).focus_handle(cx);
-    Button::new("menu-help")
-        .ghost()
-        .small()
-        .label("Help")
-        .dropdown_menu(move |menu, _, _| {
-            menu.accessibility_label("Help")
-                .action_context(action_context.clone())
-                .menu("About Rustepad", Box::new(ShowAbout))
-        })
+/// What the menus show about the document. Cut, Copy and Delete are disabled without a
+/// selection, as in Notepad.
+pub struct MenuState {
+    pub word_wrap: bool,
+    pub status_bar: bool,
+    pub has_selection: bool,
 }
 
-fn format_menu(editor: &Entity<TextareaState>, word_wrap: bool, cx: &App) -> impl IntoElement {
-    let action_context = editor.read(cx).focus_handle(cx);
-    Button::new("menu-format")
-        .ghost()
-        .small()
-        .label("Format")
-        .dropdown_menu(move |menu, _, _| {
-            menu.accessibility_label("Format")
-                .action_context(action_context.clone())
-                .menu_with_check("Word Wrap", word_wrap, Box::new(ToggleWordWrap))
-                .menu("Font…", Box::new(ChooseFont))
-        })
-}
-
-fn view_menu(editor: &Entity<TextareaState>, status_bar: bool, cx: &App) -> impl IntoElement {
-    let action_context = editor.read(cx).focus_handle(cx);
-    Button::new("menu-view")
-        .ghost()
-        .small()
-        .label("View")
-        .dropdown_menu(move |menu, _, _| {
-            menu.accessibility_label("View")
-                .action_context(action_context.clone())
-                .menu_with_check("Status Bar", status_bar, Box::new(ToggleStatusBar))
-        })
-}
-
-fn file_menu(editor: &Entity<TextareaState>, cx: &App) -> impl IntoElement {
-    let action_context = editor.read(cx).focus_handle(cx);
-    Button::new("menu-file")
-        .ghost()
-        .small()
-        .label("File")
-        .dropdown_menu(move |menu, _, _| {
-            menu.accessibility_label("File")
-                .action_context(action_context.clone())
-                .menu("New", Box::new(NewFile))
-                .menu("Open…", Box::new(OpenFile))
-                .menu("Save", Box::new(SaveFile))
-                .menu("Save As…", Box::new(SaveFileAs))
-                .separator()
-                .menu("Exit", Box::new(ExitApp))
-        })
-}
-
-/// Cut, Copy and Delete are disabled without a selection, as in Notepad. The menu is built when
-/// it opens, so the selection is read at that moment.
-fn edit_menu(editor: &Entity<TextareaState>, cx: &App) -> impl IntoElement {
-    let editor = editor.clone();
-    let action_context = editor.read(cx).focus_handle(cx);
-    Button::new("menu-edit")
-        .ghost()
-        .small()
-        .label("Edit")
-        .dropdown_menu(move |menu, _, cx| {
-            let has_selection = !editor.read(cx).selected_range().is_empty();
-            menu.accessibility_label("Edit")
-                .action_context(action_context.clone())
-                .menu("Undo", Box::new(Undo))
-                .separator()
-                .menu_with_enable("Cut", Box::new(Cut), has_selection)
-                .menu_with_enable("Copy", Box::new(Copy), has_selection)
-                .menu("Paste", Box::new(Paste))
-                .menu_with_enable("Delete", Box::new(Delete), has_selection)
-                .separator()
-                .menu("Find…", Box::new(Search))
-                .menu("Find Next", Box::new(FindNext))
-                .menu("Find Previous", Box::new(FindPrevious))
-                .menu("Replace…", Box::new(Replace))
-                .menu("Go To Line…", Box::new(GoToLine))
-                .separator()
-                .menu("Select All", Box::new(SelectAll))
-                .menu("Time/Date", Box::new(InsertDateTime))
-        })
+/// Declares the menu bar. Items with a key binding trigger their [`Command`]; the clipboard
+/// items return the [`EditOp`] that was chosen.
+pub fn show(ui: &mut Ui<'_>, state: &MenuState) -> Option<EditOp> {
+    let mut chosen = None;
+    ui.menu_bar().children(|ui| {
+        ui.menu("File").children(|ui| {
+            ui.menu_item("New").action(Command::NewFile);
+            ui.menu_item("Open…").action(Command::OpenFile);
+            ui.menu_item("Save").action(Command::SaveFile);
+            ui.menu_item("Save As…").action(Command::SaveFileAs);
+            ui.menu_separator();
+            ui.menu_item("Exit").action(Command::ExitApp);
+        });
+        ui.menu("Edit").children(|ui| {
+            let mut op = |ui: &mut Ui<'_>, label: &str, key: Option<char>, enabled: bool, op| {
+                let mut item = ui.menu_item(label).disabled(!enabled);
+                if let Some(key) = key {
+                    item = item.shortcut(Shortcut::command(key));
+                }
+                if item.clicked() {
+                    chosen = Some(op);
+                }
+            };
+            op(ui, "Cut", Some('x'), state.has_selection, EditOp::Cut);
+            op(ui, "Copy", Some('c'), state.has_selection, EditOp::Copy);
+            op(ui, "Paste", Some('v'), true, EditOp::Paste);
+            op(ui, "Delete", None, state.has_selection, EditOp::Delete);
+            ui.menu_separator();
+            ui.menu_item("Find…").action(Command::Find);
+            ui.menu_item("Find Next").action(Command::FindNext);
+            ui.menu_item("Find Previous").action(Command::FindPrevious);
+            ui.menu_item("Replace…").action(Command::Replace);
+            ui.menu_item("Go To Line…").action(Command::GoToLine);
+            ui.menu_separator();
+            op(ui, "Select All", Some('a'), true, EditOp::SelectAll);
+            ui.menu_item("Time/Date").action(Command::InsertDateTime);
+        });
+        ui.menu("Format").children(|ui| {
+            ui.menu_item("Word Wrap")
+                .checked(state.word_wrap)
+                .action(Command::ToggleWordWrap);
+            ui.menu_item("Font…").action(Command::ChooseFont);
+        });
+        ui.menu("View").children(|ui| {
+            ui.menu_item("Status Bar")
+                .checked(state.status_bar)
+                .action(Command::ToggleStatusBar);
+        });
+        ui.menu("Help").children(|ui| {
+            ui.menu_item("Shortcuts").action(Command::ShowShortcuts);
+            ui.menu_separator();
+            ui.menu_item("About Rustepad").action(Command::ShowAbout);
+        });
+    });
+    chosen
 }

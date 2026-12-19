@@ -1,5 +1,7 @@
 # Rustepad — plan
 
+> **Port note (CPUI):** the app was ported from GPUI Kit to CPUI 0.4.0 on branch `cpui-port`. The milestone log below describes the GPUI version and is kept as history. Current state is in the parity table at the end.
+
 Rust + gpui-kit clone of classic MS Notepad (reference source: `../MS-Notepad`, Win32 C, ~7k lines).
 
 ## What MS Notepad does (from source)
@@ -72,3 +74,23 @@ Rust + gpui-kit clone of classic MS Notepad (reference source: `../MS-Notepad`, 
 - [x] `RustepadView::reflow`: big documents (>= 5000 lines) are emptied, the change is applied, and the text is re-fed in steps; caret restored, unsaved edits and dirty flag kept, undo history cleared, refused while a load is running.
 - [x] 5 UI tests (wrap on big/small, edits kept, refused during load, font change); real app: wrap on with 200k lines -> `Loading 12%` at 2 s, 0 not-responding polls in 28 s, peak 151 MB.
 - Manual check files: `big.txt` in the project root.
+
+## GPUI → CPUI parity (port, verified in the real window unless noted)
+
+| Feature | CPUI implementation | Status |
+| --- | --- | --- |
+| Window, title `*name - Rustepad`, min size, saved geometry | `Options` + `begin_frame`, off-screen fix | window/title verified; persistence unit-tested, live restore not re-run |
+| Menu bar File/Edit/Format/View/Help with shortcuts, check marks | `ui.menu_bar` | verified (screenshots, Word Wrap/Status Bar toggle) |
+| Menu items close the menu | cpui: chosen plain items close; **checked items stay open by design** | difference vs GPUI |
+| New/Open/Save/Save As, unsaved prompt, close prompt | sync IO, `ui.show_file_dialog` | prompt + close X verified live; Save via Ctrl+S headless-tested; native picker not driven |
+| Encodings, line endings, status bar pickers | unchanged logic; dropdowns | headless-tested, live screenshot of bar |
+| Undo / Redo | Ctrl+Z / Y inside textarea | **menu Undo/Redo dropped** (not triggerable) |
+| Cut/Copy/Paste/Delete/Select All | `replace_text`/`select_text`/clipboard | headless-tested (Delete, Select All, no-selection) |
+| Find, Find Next/Prev, Replace, Replace All | hand-built `find_panel.rs` + `find.rs` | live screenshot + headless-tested |
+| Go To Line | dialog | live + headless |
+| Word wrap, Status bar | preferences | live + headless |
+| Font dialog | size live, family on restart | headless-tested; live font-size shot not completed |
+| Shortcuts / About dialogs | dialogs | live (Shortcuts shot), headless open/close |
+| Big files | one-shot load | ~0.5 s open, wrap off ~2.3 s (release, 14 MB) |
+| Progressive loading, `reflow` | **removed** | n/a |
+| UI tests | 28 headless tests in `ui_tests.rs` (was 111 on GPUI) | menu-by-menu, font-family list, Save As picker and progressive-load tests were not ported |

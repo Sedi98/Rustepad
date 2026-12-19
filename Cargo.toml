@@ -2,24 +2,23 @@
 name = "rustepad"
 version = "0.1.0"
 edition = "2024"
-description = "A cross-platform Notepad-style text editor written in Rust with GPUI Kit"
+description = "A cross-platform Notepad-style text editor written in Rust with CPUI"
 license = "MIT"
 repository = "https://github.com/Sedi98/Rustepad"
 readme = "README.md"
-keywords = ["editor", "notepad", "text-editor", "gpui"]
+keywords = ["editor", "notepad", "text-editor", "cpui"]
 categories = ["text-editors", "gui"]
 publish = false
 
 [dependencies]
-gpui-kit = "1.0.0"
+cpui = "0.4.0"
+regex = "1"
+cpui-render = "0.4.0"
 encoding_rs = "0.8"
 jiff = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 dirs = "7"
-
-[dev-dependencies]
-gpui-kit = { version = "1.0.0", features = ["test-support"] }
 
 [profile.release]
 lto = "fat"
@@ -33,7 +32,7 @@ copyright = "2026, Sedi98"
 license-file = ["LICENSE", "0"]
 section = "editors"
 priority = "optional"
-extended-description = "Rustepad is a Notepad-style text editor written in Rust with GPUI Kit."
+extended-description = "Rustepad is a Notepad-style text editor written in Rust with CPUI."
 assets = [
   ["target/release/rustepad", "usr/bin/rustepad", "755"],
   ["packaging/linux/rustepad.desktop", "usr/share/applications/rustepad.desktop", "644"],

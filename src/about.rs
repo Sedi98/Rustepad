@@ -1,31 +1,28 @@
 //! Help ▸ About Rustepad.
 
-use gpui_kit::component::WindowExt as _;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::dialog::DialogFooter;
-use gpui_kit::component::v_flex;
-use gpui_kit::*;
+use cpui::Ui;
 
 use crate::document::APP_NAME;
 
-pub fn open(window: &mut Window, cx: &mut App) {
-    window.open_dialog(cx, |dialog, _, _| {
-        dialog
-            .title(format!("About {APP_NAME}"))
-            .child(
-                v_flex()
-                    .gap_1()
-                    .child(format!("{APP_NAME} {}", env!("CARGO_PKG_VERSION")))
-                    .child("A cross-platform text editor written in Rust with GPUI Kit.")
-                    .child("Inspired by Windows Notepad."),
-            )
-            .footer(
-                DialogFooter::new().child(
-                    Button::new("about-ok")
-                        .primary()
-                        .label("OK")
-                        .on_click(|_, window, cx| window.close_dialog(cx)),
-                ),
-            )
-    });
+pub const DIALOG: &str = "about";
+
+pub fn show(ui: &mut Ui<'_>) {
+    let closed = ui
+        .dialog(DIALOG)
+        .title(format!("About {APP_NAME}"))
+        .children(|ui| {
+            ui.column().gap(4).children(|ui| {
+                ui.text(format_args!("{APP_NAME} {}", env!("CARGO_PKG_VERSION")));
+                ui.text("A cross-platform text editor written in Rust with CPUI.");
+                ui.text("Inspired by Windows Notepad.");
+            });
+            ui.row().w_fill().children(|ui| {
+                ui.spacer();
+                ui.button("OK").primary().clicked()
+            })
+        })
+        .unwrap_or(false);
+    if closed {
+        ui.close_dialog(DIALOG);
+    }
 }

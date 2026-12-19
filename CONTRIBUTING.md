@@ -11,8 +11,7 @@ Thanks for your interest! Bug reports, ideas and pull requests are all welcome.
 
 ## Setup
 
-Rustepad needs the **nightly** Rust toolchain (pinned in `rust-toolchain.toml`; `rustup` installs it
-automatically). The first build takes a few minutes.
+Rustepad builds on stable Rust (pinned in `rust-toolchain.toml`; `rustup` installs it automatically).
 
 ```sh
 git clone https://github.com/Sedi98/Rustepad.git
@@ -25,7 +24,7 @@ cargo run --release [-- path/to/file.txt]
 ```sh
 cargo fmt --check
 cargo clippy --all-targets
-cargo test            # headless, uses gpui-kit's `test-support`
+cargo test            # headless, drives the real app through CPUI's offscreen target
 ```
 
 ## Guidelines
@@ -33,7 +32,7 @@ cargo test            # headless, uses gpui-kit's `test-support`
 - **Cross-platform always.** Ctrl on Windows/Linux, Cmd on macOS. Use portable crates only; no
   registry or Win32-only APIs.
 - **Keep logic testable.** Non-visual logic (`encoding`, `line_ending`, `document`, `goto`, ...) must
-  not depend on GPUI types, and should come with unit tests.
+  not depend on UI types, and should come with unit tests.
 - **Big files:** never set large text in one go; go through `chunked_load` / `RustepadView::reflow`.
 - **Dirtiness** is a revision counter; anything that changes it must call `sync_title`.
 - Read [`tasks/lessons.md`](tasks/lessons.md) before touching the editor, dialogs or loading code.

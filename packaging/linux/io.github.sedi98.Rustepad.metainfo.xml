@@ -6,7 +6,7 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <description>
-    <p>Rustepad is a Notepad-style text editor written in Rust with GPUI Kit. It handles big files, detects and preserves encodings and line endings, and has find/replace with regular expressions.</p>
+    <p>Rustepad is a Notepad-style text editor written in Rust with CPUI. It handles big files, detects and preserves encodings and line endings, and has find/replace with regular expressions.</p>
   </description>
   <launchable type="desktop-id">rustepad.desktop</launchable>
   <url type="homepage">https://github.com/Sedi98/Rustepad</url>

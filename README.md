@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A cross-platform text editor in the spirit of classic Windows Notepad, written in Rust with
-[GPUI Kit](https://gpui-kit.com). The menu bar lives inside the window, so the app looks and behaves the
+[CPUI](https://github.com/DEEIX-AI/cpui), a CPU-rendered immediate-mode UI crate (no GPU needed). The menu bar lives inside the window, so the app looks and behaves the
 same on Windows, macOS and Linux.
 
 > Status: version 0.1. Developed and tested on Windows. macOS and Linux are expected to work (nothing
@@ -36,9 +36,16 @@ macOS builds are ad-hoc signed but not notarized (right-click → Open on first 
 cargo run --release            # optionally: cargo run --release -- path/to/file.txt
 ```
 
-The project pins the **nightly** toolchain (`rust-toolchain.toml`): `gpui-macros 0.3.0` uses
-`str::trim_prefix`, which is not stable yet. Switch back to `stable` once it is. The first build takes a
-few minutes.
+Stable Rust is enough (`rust-toolchain.toml` pins `stable`).
+
+### Differences caused by CPUI
+
+- **Undo / Redo** work with Ctrl+Z / Ctrl+Y (Cmd on macOS) only; CPUI offers no way to trigger them from a
+  menu item, so Edit has no Undo entry.
+- **Font family** is applied on the next start (CPUI fixes the monospace font at startup); **font size**
+  applies immediately.
+- Very large files are loaded in one go (about half a second for 14 MB / 200k lines) instead of
+  progressively. Turning word wrap off on such a file takes a couple of seconds.
 
 ## Features
 
@@ -81,8 +88,8 @@ cargo fmt --check
 ```
 
 Logic that does not need a window (`encoding`, `line_ending`, `document`, `goto`, `preferences`,
-`settings`, `datetime`) is kept free of GPUI and unit-tested. `app.rs` is the root view, `menu_bar.rs` and
-`status_bar.rs` build the chrome, and `goto_dialog.rs`, `font_dialog.rs` and `about.rs` are the dialogs.
+`settings`, `datetime`) is kept free of UI types and unit-tested. `app.rs` is the root view, `menu_bar.rs` and
+`status_bar.rs` build the chrome, `find_panel.rs` is the Find/Replace bar (matching lives in `find.rs`), and `goto_dialog.rs`, `font_dialog.rs`, `shortcuts.rs` and `about.rs` are the dialogs.
 `tasks/todo.md` holds the plan, the milestone log and what was verified (and what was not).
 
 ## Contributing

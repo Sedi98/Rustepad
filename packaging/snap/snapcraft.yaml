@@ -3,7 +3,7 @@ base: core24
 version: "@VERSION@"
 summary: A cross-platform Notepad-style text editor
 description: |
-  Rustepad is a Notepad-style text editor written in Rust with GPUI Kit.
+  Rustepad is a Notepad-style text editor written in Rust with CPUI.
 grade: stable
 confinement: strict
 license: MIT

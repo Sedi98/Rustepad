@@ -14,7 +14,7 @@ All notable changes to this project are documented here. The format is based on
   (AppImage, deb, rpm, Flatpak, Snap, archive; x64 and ARM64).
 - Open-source project files: MIT license, contributing guide, code of conduct, security policy,
   support guide, issue/PR templates, CI and release workflows.
-- Notepad-style editor on GPUI Kit with in-window menu bar and status bar.
+- Notepad-style editor on CPUI with in-window menu bar and status bar.
 - File New/Open/Save/Save As with unsaved-changes prompt.
 - Encodings: UTF-8 (with/without BOM), UTF-16 LE/BE, ANSI (windows-1252); line endings CRLF/LF/CR.
 - Find, Find Next/Previous, Replace (match case, whole word, regex), Go To Line, Time/Date.

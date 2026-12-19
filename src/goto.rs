@@ -1,4 +1,4 @@
-//! Go To Line input handling. Independent of GPUI.
+//! Go To Line input handling and caret-position arithmetic. No UI types.
 
 use std::fmt;
 
@@ -34,6 +34,29 @@ pub fn parse_line(input: &str, total_lines: usize) -> Result<usize, GoToError> {
     }
 }
 
+/// Byte offset at which the 0-based `line` starts; the end of the text for a line past the last.
+pub fn line_start(text: &str, line: usize) -> usize {
+    if line == 0 {
+        return 0;
+    }
+    text.match_indices('\n')
+        .nth(line - 1)
+        .map_or(text.len(), |(at, _)| at + 1)
+}
+
+/// 1-based line and column of the byte offset `caret`, as shown in the status bar. The column
+/// counts characters, not bytes.
+pub fn line_column(text: &str, caret: usize) -> (usize, usize) {
+    let mut caret = caret.min(text.len());
+    while !text.is_char_boundary(caret) {
+        caret -= 1;
+    }
+    let before = &text[..caret];
+    let line = before.bytes().filter(|&byte| byte == b'\n').count() + 1;
+    let start = before.rfind('\n').map_or(0, |at| at + 1);
+    (line, before[start..].chars().count() + 1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -67,5 +90,28 @@ mod tests {
                 "{input:?}"
             );
         }
+    }
+
+    #[test]
+    fn finds_where_a_line_starts() {
+        let text = "ab\ncd\n\nef";
+        assert_eq!(line_start(text, 0), 0);
+        assert_eq!(line_start(text, 1), 3);
+        assert_eq!(line_start(text, 2), 6);
+        assert_eq!(line_start(text, 3), 7);
+        assert_eq!(line_start(text, 9), text.len());
+    }
+
+    #[test]
+    fn line_and_column_are_one_based_and_count_characters() {
+        let text = "ab\nécd\n";
+        assert_eq!(line_column(text, 0), (1, 1));
+        assert_eq!(line_column(text, 2), (1, 3));
+        assert_eq!(line_column(text, 3), (2, 1));
+        assert_eq!(line_column(text, 5), (2, 2));
+        assert_eq!(line_column(text, 6), (2, 3));
+        assert_eq!(line_column(text, text.len()), (3, 1));
+        // Inside a character: rounds down to its start.
+        assert_eq!(line_column(text, 4), (2, 1));
     }
 }

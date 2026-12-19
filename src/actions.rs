@@ -1,50 +1,51 @@
-//! Application-level actions and their key bindings.
+//! Application-level commands and their key bindings.
+//!
+//! `mod` is CPUI's modifier that is Cmd on macOS and Ctrl elsewhere.
 
-use gpui_kit::*;
+use cpui::Keymap;
 
-actions!(
-    rustepad,
-    [
-        NewFile,
-        OpenFile,
-        SaveFile,
-        SaveFileAs,
-        ExitApp,
-        InsertDateTime,
-        FindNext,
-        FindPrevious,
-        GoToLine,
-        ToggleWordWrap,
-        ChooseFont,
-        ToggleStatusBar,
-        ShowAbout
-    ]
-);
-
-/// Prefixes a key with the platform's primary shortcut modifier: Cmd on macOS, Ctrl elsewhere.
-/// (`KeyBinding::new` needs a `'static` string and does not understand `secondary-`.)
-macro_rules! primary {
-    ($keys:literal) => {
-        if cfg!(target_os = "macos") {
-            concat!("cmd-", $keys)
-        } else {
-            concat!("ctrl-", $keys)
-        }
-    };
+cpui::actions! {
+    pub enum Command {
+        NewFile = "new-file",
+        OpenFile = "open-file",
+        SaveFile = "save-file",
+        SaveFileAs = "save-file-as",
+        ExitApp = "exit-app",
+        InsertDateTime = "insert-date-time",
+        Find = "find",
+        FindNext = "find-next",
+        FindPrevious = "find-previous",
+        Replace = "replace",
+        GoToLine = "go-to-line",
+        ToggleWordWrap = "toggle-word-wrap",
+        ChooseFont = "choose-font",
+        ToggleStatusBar = "toggle-status-bar",
+        ShowAbout = "show-about",
+        ShowShortcuts = "show-shortcuts",
+    }
 }
 
-pub fn init(cx: &mut App) {
-    cx.bind_keys([
-        KeyBinding::new(primary!("n"), NewFile, None),
-        KeyBinding::new(primary!("o"), OpenFile, None),
-        KeyBinding::new(primary!("s"), SaveFile, None),
-        KeyBinding::new(primary!("shift-s"), SaveFileAs, None),
-        KeyBinding::new("f5", InsertDateTime, None),
-        KeyBinding::new("f3", FindNext, None),
-        KeyBinding::new("shift-f3", FindPrevious, None),
-        KeyBinding::new(primary!("g"), GoToLine, None),
-    ]);
+pub fn keymap() -> Keymap {
+    let keymap = Keymap::new()
+        .bind("mod-n", Command::NewFile)
+        .bind("mod-o", Command::OpenFile)
+        .bind("mod-s", Command::SaveFile)
+        .bind("mod-shift-s", Command::SaveFileAs)
+        .bind("f5", Command::InsertDateTime)
+        .bind("mod-f", Command::Find)
+        .bind("f3", Command::FindNext)
+        .bind("shift-f3", Command::FindPrevious)
+        .bind("mod-g", Command::GoToLine);
+    // Cmd+Shift+F is the macOS convention for Replace; Ctrl+H elsewhere.
+    let keymap = if cfg!(target_os = "macos") {
+        keymap.bind("mod-shift-f", Command::Replace)
+    } else {
+        keymap.bind("mod-h", Command::Replace)
+    };
     // Cmd+Q is the macOS convention; Windows and Linux exit through the menu or the window.
-    #[cfg(target_os = "macos")]
-    cx.bind_keys([KeyBinding::new("cmd-q", ExitApp, None)]);
+    if cfg!(target_os = "macos") {
+        keymap.bind("mod-q", Command::ExitApp)
+    } else {
+        keymap
+    }
 }

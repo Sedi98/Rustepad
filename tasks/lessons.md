@@ -4,36 +4,28 @@ Rules distilled from corrections and from mistakes found while building Rustepad
 
 ## From the user
 
-- **Rustepad is cross-platform, never Windows-only.** No native OS menu (in-window gpui-kit menu), no
+- **Rustepad is cross-platform, never Windows-only.** No native OS menu (in-window menu), no
   Win32-only choices (registry, `GetACP`, ...). Prefer portable crates (`dirs`, `encoding_rs`, `jiff`).
   Use Ctrl on Windows/Linux and Cmd on macOS. Apply this to every design decision.
 
-## From building it
+## From the CPUI port
+- **Read the crate source** in `~/.cargo/registry/src/.../cpui-*`; check whether CPUI already ships the widget before hand-building it (the Find panel had to be hand-built; the editor, dialogs, menus, dropdowns and file pickers are built in).
+- **`ui()` runs in several passes per frame**; one-shot input is cleared between passes. `ui.action(cmd)` is true in the pass after a menu item or shortcut fires.
+- **Repaint after late state changes** (`ui.request_repaint()`), otherwise the frame is stale until the next input.
+- **Widget ids are positional.** A panel appearing above the editor shifted its id, and `.autofocus()` stole focus so typed text went into the document. Wrap variable parts in `ui.key("name", ..)`.
+- **Dialogs have fixed width (512)** and `ui.dialog_dismissed` is Esc; validate on confirm and simply do not close to stay open. Rows that need a right-aligned spacer need `.w_fill()`.
+- **Font size is scoped** with `ui.with_theme(theme.with_font_size(n), ..)`; the font family is startup-only (`Options::mono_font`).
+- **Undo/Redo live inside the textarea** (Ctrl+Z / Y); nothing can trigger them from a menu.
+- **Checked menu items stay open when chosen** (documented cpui behaviour); plain items close the menu.
+- **Headless tests find controls by accessibility label**; give inputs an `aria_label`. Use one temp directory per test (tests run in parallel).
+- **Big text is set in one go**: ~0.5 s startup for 14 MB / 200k lines in release; word wrap OFF ~2.3 s, ON ~0.5 s. The old progressive loader and `reflow` are gone.
 
-- **Grep the crate source, not the docs.** gpui-kit.com docs differ from the 1.0.0 crate
-  (`Dialog::footer` takes an element, not a closure; the dropdown trait is `menu::DropdownMenu`;
-  `KeyBinding::new` rejects `secondary-`). Signatures come from `~/.cargo/registry/src/.../gpui-*`.
-- **Check whether the framework already ships the feature** before writing it (the Textarea search panel
-  replaced a hand-written search engine).
-- **Every state change that affects dirtiness must refresh the window title** (`sync_title`). The encoding
-  picker forgot this until a live test showed `*` was missing.
-- **A `Dialog` handles Enter itself.** Validate in `on_ok` and return `false` to keep it open; do not rely
-  on `InputEvent::PressEnter`.
-- **Never trust the platform's default window size.** It can exceed the work area and hide the status bar
-  behind the taskbar. Set explicit bounds and validate restored ones against the connected displays.
+## Kept from the GPUI version
+- **Every state change that affects dirtiness must refresh the window title** (`sync_title`).
 - **Dirtiness is a revision counter**, so edits made while an async save is in flight stay dirty.
-- **Verify UI by driving it.** PowerShell (`SendKeys`, `mouse_event`, `CopyFromScreen` after
-  `SetProcessDPIAware`) plus reading the PNG caught three bugs that unit tests could not.
-- **Test hygiene:** `dirs::config_dir()` on Windows ignores `%APPDATA%`, so live tests touch the real config
-  directory; check it did not exist before and remove it afterwards.
+- **Verify UI by driving it.** PowerShell (`SendKeys`, `mouse_event`, `CopyFromScreen` after `SetProcessDPIAware`) plus reading the PNG caught bugs that unit tests could not.
+- **Test hygiene:** `dirs::config_dir()` on Windows ignores `%APPDATA%`, so live tests touch the real config directory; back it up first and restore it afterwards (it is rewritten on every normal exit).
 - **PowerShell functions leak output.** Use `Write-Host` for messages and return only the object you need.
-- **Big text must never be set in one go.** The editor measures each line on the UI thread, so cost grows with
-  line count (not bytes). Show the first screenful, append the rest in short timed steps, and keep the editor
-  read-only meanwhile - then also gate everything that reads the whole text (save) and cancel on New/Open.
-- **`Textarea::readonly` is re-applied by the element on every render**, so toggling `set_readonly` on the state alone is not enough; drive it from the view's state in `render`.
-- **The test clock:** `settle` (advances 1 s) finishes a background load instantly; use small clock steps to observe intermediate states.
-- **Never leave a mutated source file behind:** a background `cargo test` left running after a timeout can keep an exe locked and silently test the wrong code. Check processes, restore, re-run.
+- **Never leave a mutated source file behind:** a background `cargo test` left running after a timeout can keep an exe locked and silently test the wrong code.
 - **A question is not a request.** "Is there another way?" means research and answer; change code only when told to.
-- **Moving the caret scrolls the editor to it.** When appending text in the background, save `scroll_offset()` first and restore it with `set_scroll_offset` after moving the caret back, or the user's scrolling is lost. Headless tests have no layout, so this one can only be checked in the real app (a mutation test passed with and without the fix).
-- **Anything that makes the editor re-measure every line (word wrap on, font family/size) blocks the UI like a full load**, and only the first time per font/width (measurements are cached, so the second try looked fine). For big documents `RustepadView::reflow` empties the editor, applies the change, then re-feeds the text with the progressive loader (caret restored, dirty flag kept, undo history lost, refused while a load runs).
-- **`big.txt`** (200k lines, 14 MB, CRLF) lives in the project root for manual big-file checks. It is a test fixture only.
+- **`big.txt`** (200k lines, 14 MB, CRLF) lives in the project root for manual big-file checks (release build only).
