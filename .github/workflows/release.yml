@@ -17,7 +17,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup show
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release
@@ -30,7 +30,7 @@ jobs:
           (cd stage && 7z a ../dist/Rustepad-windows-x64-portable.zip Rustepad)
           choco install innosetup -y --no-progress
           "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "//DAppVersion=$version" packaging/windows/rustepad.iss
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: windows-x64, path: dist/* }
 
   macos:
@@ -42,7 +42,7 @@ jobs:
           - { os: macos-latest, arch: arm64 }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup show
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release
@@ -54,7 +54,7 @@ jobs:
           ditto -c -k --keepParent stage/Rustepad.app "dist/Rustepad-macos-${{ matrix.arch }}.zip"
           mkdir dmg && cp -R stage/Rustepad.app dmg/ && ln -s /Applications dmg/Applications
           hdiutil create -volname Rustepad -srcfolder dmg -ov -format UDZO "dist/Rustepad-macos-${{ matrix.arch }}.dmg"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: "macos-${{ matrix.arch }}", path: dist/* }
 
   linux:
@@ -66,7 +66,7 @@ jobs:
           - { os: ubuntu-24.04-arm, arch: arm64, uname: aarch64, deb: arm64 }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup show
       - name: System dependencies
         run: |
@@ -122,7 +122,7 @@ jobs:
           sudo snap install snapcraft --classic
           cd snapbuild && sudo snapcraft pack --destructive-mode --output rustepad.snap
           mv rustepad.snap "../dist/Rustepad-linux-${{ matrix.arch }}.snap"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: "linux-${{ matrix.arch }}", path: dist/* }
 
   publish:
@@ -132,8 +132,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: { path: dist, merge-multiple: true }
       - name: Notes and checksums
         run: |
@@ -162,7 +162,7 @@ jobs:
             echo "SHA-256 checksums are in \`SHA256SUMS.txt\`. macOS builds are ad-hoc signed, not notarized: right-click → Open on first launch. Windows builds are unsigned, so SmartScreen may warn."
           } > notes.md
           (cd dist && sha256sum * > SHA256SUMS.txt)
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: dist/*
           body_path: notes.md
