@@ -50,7 +50,7 @@ jobs:
         run: |
           version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
           mkdir -p dist stage
-          packaging/macos/bundle.sh "$version" stage
+          bash packaging/macos/bundle.sh "$version" stage
           ditto -c -k --keepParent stage/Rustepad.app "dist/Rustepad-macos-${{ matrix.arch }}.zip"
           mkdir dmg && cp -R stage/Rustepad.app dmg/ && ln -s /Applications dmg/Applications
           hdiutil create -volname Rustepad -srcfolder dmg -ov -format UDZO "dist/Rustepad-macos-${{ matrix.arch }}.dmg"
@@ -105,8 +105,10 @@ jobs:
       - name: Flatpak
         run: |
           mkdir fp
-          cp target/release/rustepad packaging/linux/rustepad.desktop packaging/icon.png \
+          cp target/release/rustepad packaging/linux/rustepad.desktop packaging/icon.png packaging/icon-128.png \
              packaging/linux/io.github.sedi98.Rustepad.metainfo.xml packaging/linux/io.github.sedi98.Rustepad.yml fp/
+          sed -i 's/^Icon=.*/Icon=io.github.sedi98.Rustepad/' fp/rustepad.desktop
+          sed -i 's/rustepad.desktop</io.github.sedi98.Rustepad.desktop</' fp/io.github.sedi98.Rustepad.metainfo.xml
           cd fp
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak-builder --user --force-clean --install-deps-from=flathub --repo=repo --disable-rofiles-fuse build io.github.sedi98.Rustepad.yml
