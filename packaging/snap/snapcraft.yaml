@@ -7,6 +7,10 @@ description: |
 grade: stable
 confinement: strict
 license: MIT
+website: https://github.com/Sedi98/Rustepad
+source-code: https://github.com/Sedi98/Rustepad
+issues: https://github.com/Sedi98/Rustepad/issues
+contact: https://github.com/Sedi98/Rustepad/discussions
 
 apps:
   rustepad:

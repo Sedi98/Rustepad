@@ -120,7 +120,8 @@ jobs:
           sed "s/@VERSION@/$version/" packaging/snap/snapcraft.yaml > snapbuild/snap/snapcraft.yaml
           cp target/release/rustepad snapbuild/snap-src/
           sudo snap install snapcraft --classic
-          cd snapbuild && sudo snapcraft pack --destructive-mode --output "../dist/Rustepad-linux-${{ matrix.arch }}.snap"
+          cd snapbuild && sudo snapcraft pack --destructive-mode --output rustepad.snap
+          mv rustepad.snap "../dist/Rustepad-linux-${{ matrix.arch }}.snap"
       - uses: actions/upload-artifact@v4
         with: { name: "linux-${{ matrix.arch }}", path: dist/* }
 
