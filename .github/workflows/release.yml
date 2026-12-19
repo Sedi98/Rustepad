@@ -86,8 +86,8 @@ jobs:
           mkdir -p AppDir/usr/bin AppDir/usr/share/metainfo
           cp target/release/rustepad AppDir/usr/bin/
           cp packaging/linux/rustepad.desktop AppDir/
-          cp packaging/icon.png AppDir/rustepad.png
-          cp packaging/icon.png AppDir/.DirIcon
+          cp packaging/icon-512.png AppDir/rustepad.png
+          cp packaging/icon-512.png AppDir/.DirIcon
           cp packaging/linux/io.github.sedi98.Rustepad.metainfo.xml AppDir/usr/share/metainfo/
           printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/bin/rustepad" "$@"\n' > AppDir/AppRun
           chmod +x AppDir/AppRun
@@ -105,7 +105,7 @@ jobs:
       - name: Flatpak
         run: |
           mkdir fp
-          cp target/release/rustepad packaging/linux/rustepad.desktop packaging/icon.png packaging/icon-128.png \
+          cp target/release/rustepad packaging/linux/rustepad.desktop packaging/icon-512.png packaging/icon-128.png \
              packaging/linux/io.github.sedi98.Rustepad.metainfo.xml packaging/linux/io.github.sedi98.Rustepad.yml fp/
           sed -i 's/^Icon=.*/Icon=io.github.sedi98.Rustepad/' fp/rustepad.desktop
           sed -i 's/rustepad.desktop</io.github.sedi98.Rustepad.desktop</' fp/io.github.sedi98.Rustepad.metainfo.xml

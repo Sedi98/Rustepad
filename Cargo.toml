@@ -37,7 +37,7 @@ extended-description = "Rustepad is a Notepad-style text editor written in Rust 
 assets = [
   ["target/release/rustepad", "usr/bin/rustepad", "755"],
   ["packaging/linux/rustepad.desktop", "usr/share/applications/rustepad.desktop", "644"],
-  ["packaging/icon.png", "usr/share/icons/hicolor/512x512/apps/rustepad.png", "644"],
+  ["packaging/icon-512.png", "usr/share/icons/hicolor/512x512/apps/rustepad.png", "644"],
   ["packaging/linux/io.github.sedi98.Rustepad.metainfo.xml", "usr/share/metainfo/io.github.sedi98.Rustepad.metainfo.xml", "644"],
   ["README.md", "usr/share/doc/rustepad/README.md", "644"],
 ]
@@ -46,7 +46,7 @@ assets = [
 assets = [
   { source = "target/release/rustepad", dest = "/usr/bin/rustepad", mode = "755" },
   { source = "packaging/linux/rustepad.desktop", dest = "/usr/share/applications/rustepad.desktop", mode = "644" },
-  { source = "packaging/icon.png", dest = "/usr/share/icons/hicolor/512x512/apps/rustepad.png", mode = "644" },
+  { source = "packaging/icon-512.png", dest = "/usr/share/icons/hicolor/512x512/apps/rustepad.png", mode = "644" },
   { source = "packaging/linux/io.github.sedi98.Rustepad.metainfo.xml", dest = "/usr/share/metainfo/io.github.sedi98.Rustepad.metainfo.xml", mode = "644" },
   { source = "LICENSE", dest = "/usr/share/licenses/rustepad/LICENSE", mode = "644", doc = false },
 ]
