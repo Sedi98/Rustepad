@@ -10,6 +10,26 @@ same on Windows, macOS and Linux.
 > Status: version 0.1. Developed and tested on Windows. macOS and Linux are expected to work (nothing
 > Windows-specific is used) but have not been run yet.
 
+## Download
+
+Prebuilt packages are on the [Releases page](https://github.com/Sedi98/Rustepad/releases) (checksums in `SHA256SUMS.txt`).
+
+| Package | x64 | ARM64 |
+| --- | --- | --- |
+| Windows installer | [x64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-windows-x64-setup.exe) | — |
+| Windows portable ZIP | [x64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-windows-x64-portable.zip) | — |
+| macOS DMG | [Intel](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-macos-x64.dmg) | [Apple silicon](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-macos-arm64.dmg) |
+| macOS ZIP | [Intel](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-macos-x64.zip) | [Apple silicon](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-macos-arm64.zip) |
+| Linux AppImage | [x64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-x64.AppImage) | [ARM64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-arm64.AppImage) |
+| Linux AppImage update metadata | [x64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-x64.AppImage.zsync) | [ARM64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-arm64.AppImage.zsync) |
+| Linux Debian | [x64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-x64.deb) | [ARM64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-arm64.deb) |
+| Linux RPM | [x64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-x64.rpm) | [ARM64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-arm64.rpm) |
+| Linux Flatpak | [x64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-x64.flatpak) | [ARM64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-arm64.flatpak) |
+| Linux Snap | [x64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-x64.snap) | [ARM64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-arm64.snap) |
+| Linux archive | [x64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-x64.tar.gz) | [ARM64](https://github.com/Sedi98/Rustepad/releases/latest/download/Rustepad-linux-arm64.tar.gz) |
+
+macOS builds are ad-hoc signed but not notarized (right-click → Open on first launch); Windows builds are unsigned, so SmartScreen may warn. Linux packages are unverified on real desktops so far; please report problems.
+
 ## Build and run
 
 ```sh

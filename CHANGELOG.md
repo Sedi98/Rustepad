@@ -6,13 +6,14 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
-### Added
-- Open-source project files: MIT license, contributing guide, code of conduct, security policy,
-  support guide, issue/PR templates, CI and release workflows.
 
 ## [0.1.0]
 
 ### Added
+- Release packages for Windows (installer, portable ZIP), macOS (DMG, ZIP; Intel and Apple silicon) and Linux
+  (AppImage, deb, rpm, Flatpak, Snap, archive; x64 and ARM64).
+- Open-source project files: MIT license, contributing guide, code of conduct, security policy,
+  support guide, issue/PR templates, CI and release workflows.
 - Notepad-style editor on GPUI Kit with in-window menu bar and status bar.
 - File New/Open/Save/Save As with unsaved-changes prompt.
 - Encodings: UTF-8 (with/without BOM), UTF-16 LE/BE, ANSI (windows-1252); line endings CRLF/LF/CR.
