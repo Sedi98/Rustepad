@@ -23,7 +23,7 @@ mod status_bar;
 mod ui_tests;
 mod window_geometry;
 
-use cpui::{FontSpec, Options};
+use cpui::{Bitmap, FontSpec, Options};
 
 use crate::app::Rustepad;
 use crate::document::APP_NAME;
@@ -51,6 +51,10 @@ fn window_options(settings: &Settings) -> Options {
         .app_id("io.github.sedi98.Rustepad")
         .min_size(min_width, min_height)
         .keymap(actions::keymap());
+    // Title bar and taskbar icon on Windows and Linux (macOS uses the bundle's).
+    if let Ok(icon) = Bitmap::from_png(include_bytes!("../packaging/icon-128.png")) {
+        options = options.icon(icon);
+    }
     match settings.window() {
         Some(geometry) => {
             options = options

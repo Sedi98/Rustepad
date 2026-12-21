@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.3.1]
+
+### Added
+- App icon in the Windows executable (Explorer, taskbar, shortcuts) and in the window title bar on Windows and Linux.
+
 ## [0.3.0]
 
 ### Added
@@ -44,7 +49,8 @@ All notable changes to this project are documented here. The format is based on
 - Word wrap, font dialog, persistent settings and window geometry.
 - Progressive loading of large files.
 
-[Unreleased]: https://github.com/Sedi98/Rustepad/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Sedi98/Rustepad/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/Sedi98/Rustepad/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Sedi98/Rustepad/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Sedi98/Rustepad/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Sedi98/Rustepad/releases/tag/v0.1.0
